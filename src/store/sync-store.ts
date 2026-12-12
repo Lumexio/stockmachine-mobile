@@ -1,7 +1,31 @@
 import { create } from 'zustand';
 import { persist, createJSONStorage } from 'zustand/middleware';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { Alert } from 'react-native';
 import { apiClient } from '@api/axios-client';
+import { useAuthStore } from './auth-store';
+import i18n from '../i18n';
+
+// Fields each backend Create/Update DTO accepts. The API rejects any other key
+// (forbidNonWhitelisted), and queued payloads are whole local rows.
+const DTO_FIELDS: Record<string, string[]> = {
+  products: ['name', 'description', 'barcode', 'quantity', 'category_id', 'shelve_id', 'rack_id', 'status_id',
+    'supplier_id', 'cost_price', 'selling_price', 'min_stock', 'foto_product'],
+  categories: ['name', 'description'],
+  shelves: ['name', 'description'],
+  racks: ['name', 'description', 'shelve_id'],
+  suppliers: ['name', 'contact_name', 'email', 'phone', 'address'],
+};
+
+/** Keep only DTO fields; empty text becomes null, which optional validators accept and '' does not. */
+export function toRequestBody(endpoint: string, row: Record<string, any>) {
+  const body: Record<string, any> = {};
+  for (const key of DTO_FIELDS[endpoint] ?? Object.keys(row)) {
+    if (row[key] === undefined) continue;
+    body[key] = row[key] === '' ? null : row[key];
+  }
+  return body;
+}
 
 export interface OfflineOperation {
   id: string; // unique operation UUID
@@ -9,11 +33,15 @@ export interface OfflineOperation {
   endpoint: string; // e.g. 'products', 'categories', 'shelves', 'racks'
   payload: any;
   localId?: number;
+  /** Location current when queued; replayed as X-Location-Id even if the user switched since. */
+  locationId?: number | null;
 }
 
 interface SyncState {
   queue: OfflineOperation[];
   idMap: Record<string, Record<number, number>>; // endpoint -> Record<localId, backendId>
+  /** User whose work is queued; another account signing in must not replay it. */
+  ownerId: number | null;
   isSyncing: boolean;
   isOnline: boolean;
   
@@ -32,13 +60,14 @@ export const useSyncStore = create<SyncState>()(
     (set, get) => ({
       queue: [],
       idMap: {},
+      ownerId: null,
       isSyncing: false,
       isOnline: true,
 
       enqueueOperation: async (op) => {
         const id = Math.random().toString(36).substring(7) + '-' + Date.now();
         set((s) => ({
-          queue: [...s.queue, { ...op, id }],
+          queue: [...s.queue, { locationId: useAuthStore.getState().currentLocationId, ...op, id }],
         }));
         return id;
       },
@@ -103,7 +132,7 @@ export const useSyncStore = create<SyncState>()(
       },
 
       runSync: async () => {
-        const { queue, isSyncing, dequeueOperation, saveIdMap, idMap } = get();
+        const { queue, isSyncing, dequeueOperation, saveIdMap } = get();
         if (isSyncing || queue.length === 0) return;
         
         set({ isSyncing: true });
@@ -111,7 +140,8 @@ export const useSyncStore = create<SyncState>()(
         // helper to resolve local FK values to backend IDs
         const resolveId = (endpoint: string, id: any): any => {
           if (id === null || id === undefined) return id;
-          const mapped = idMap[endpoint]?.[Number(id)];
+          // Read the live map: a create earlier in this run may have just mapped this id.
+          const mapped = get().idMap[endpoint]?.[Number(id)];
           return mapped ?? id;
         };
 
@@ -121,53 +151,58 @@ export const useSyncStore = create<SyncState>()(
           if (res.category_id !== undefined) res.category_id = resolveId('categories', res.category_id);
           if (res.shelve_id !== undefined) res.shelve_id = resolveId('shelves', res.shelve_id);
           if (res.rack_id !== undefined) res.rack_id = resolveId('racks', res.rack_id);
+          if (res.supplier_id !== undefined) res.supplier_id = resolveId('suppliers', res.supplier_id);
           return res;
         };
 
+        const rejected: string[] = [];
         try {
           for (const op of queue) {
-            const { id: queueId, operation, endpoint, payload, localId } = op;
+            const { id: queueId, operation, endpoint, payload, localId, locationId } = op;
+            const config = locationId != null ? { headers: { 'X-Location-Id': String(locationId) } } : undefined;
             
             try {
               if (operation === 'create') {
-                const body = resolvePayloadIds(endpoint, payload);
-                const { _unsynced, id, ...cleanBody } = body;
-                const res = await apiClient.post(`/${endpoint}`, cleanBody);
+                const res = await apiClient.post(`/${endpoint}`, toRequestBody(endpoint, resolvePayloadIds(endpoint, payload)), config);
                 const backendId = res.data?.data?.id ?? res.data?.id;
                 
                 if (backendId && localId) {
                   saveIdMap(endpoint, localId, backendId);
                 }
               } else if (operation === 'update') {
-                const body = resolvePayloadIds(endpoint, payload);
-                const backendId = resolveId(endpoint, body.id);
-                const { _unsynced, ...cleanBody } = body;
-                await apiClient.put(`/${endpoint}/${backendId}`, cleanBody);
+                const backendId = resolveId(endpoint, payload.id);
+                await apiClient.put(`/${endpoint}/${backendId}`, toRequestBody(endpoint, resolvePayloadIds(endpoint, payload)), config);
               } else if (operation === 'delete') {
                 const backendId = resolveId(endpoint, payload.id);
-                await apiClient.delete(`/${endpoint}/${backendId}`);
+                await apiClient.delete(`/${endpoint}/${backendId}`, config);
               } else if (operation === 'entry' || operation === 'withdrawal') {
                 const backendId = resolveId(endpoint, payload.id);
                 await apiClient.post(`/${endpoint}/${backendId}/${operation}`, {
                   quantity: payload.quantity,
                   notes: payload.notes,
-                });
+                }, config);
               }
 
               // Operation successfully synced
               dequeueOperation(queueId);
             } catch (err: any) {
-              // Network error? Stop replaying remaining queue to maintain FIFO order
-              if (!err.response) {
-                set({ isOnline: false });
+              const status: number | undefined = err.response?.status;
+              // No answer, a server error (e.g. 502 during a deploy) or a retryable status:
+              // keep this and everything after it, in order, for the next sync.
+              if (!status || status >= 500 || [401, 408, 429].includes(status)) {
+                if (!status) set({ isOnline: false });
                 break;
               }
-              // Validation/business logic error? Dequeue to unblock other operations
+              // The server refuses this entry for good (validation, plan limit): drop it so the rest can sync, and say so.
               dequeueOperation(queueId);
+              rejected.push(String(err.response?.data?.message ?? `HTTP ${status}`));
             }
           }
         } finally {
           set({ isSyncing: false });
+        }
+        if (rejected.length > 0) {
+          Alert.alert(i18n.t('sync.rejectedTitle'), `${i18n.t('sync.rejectedBody')}\n\n${rejected.join('\n')}`);
         }
       },
     }),
@@ -177,6 +212,7 @@ export const useSyncStore = create<SyncState>()(
       partialize: (state) => ({
         queue: state.queue,
         idMap: state.idMap,
+        ownerId: state.ownerId,
       }),
     }
   )

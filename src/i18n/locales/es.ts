@@ -39,7 +39,31 @@ const es: Translations = {
     "orgDesc": "Inventario multi-ubicación para equipos",
     "forgotPassword": "¿Olvidaste tu contraseña?",
     "continueOffline": "Continuar sin conexión",
-    "error": "Error"
+    "error": "Error",
+    "resetRequired": "Por seguridad, establece una nueva contraseña. Te enviaremos un código por correo.",
+    "reset": {
+      "title": "Restablecer contraseña",
+      "intro": "Ingresa el correo de tu cuenta y te enviaremos un código de restablecimiento.",
+      "sendCode": "Enviar código",
+      "codeSent": "Si ese correo tiene una cuenta, le enviamos un código. Caduca en 30 minutos.",
+      "code": "Código de restablecimiento",
+      "newPassword": "Nueva contraseña",
+      "confirmPassword": "Confirmar nueva contraseña",
+      "submit": "Guardar nueva contraseña",
+      "success": "Contraseña actualizada. Ya puedes iniciar sesión.",
+      "mismatch": "Las contraseñas no coinciden",
+      "tooShort": "Usa al menos 8 caracteres",
+      "invalidCode": "Código inválido o caducado",
+      "resend": "Enviar otro código",
+      "failed": "Algo salió mal. Inténtalo de nuevo."
+    },
+    "changePassword": {
+      "title": "Seguridad y contraseña",
+      "currentPassword": "Contraseña actual",
+      "submit": "Actualizar contraseña",
+      "success": "Contraseña actualizada correctamente",
+      "wrongCurrent": "La contraseña actual es incorrecta"
+    }
   },
   "actions": {
     "create": "Crear",
@@ -303,10 +327,13 @@ const es: Translations = {
   "sync": {
     "online": "En línea",
     "offline": "Desconectado",
-    "failed": "Fallo sinc"
-  },
-  "-": "TODO: -",
-  "react-native": "TODO: react-native"
+    "failed": "Fallo sinc",
+    "rejectedTitle": "Algunos cambios no se guardaron",
+    "rejectedBody": "El servidor rechazó estos cambios sin conexión, así que se quitaron de la cola:",
+    "unsyncedTitle": "Cambios sin sincronizar",
+    "unsyncedBody": "{{count}} cambio(s) hechos sin conexión no han llegado al servidor. Al cerrar sesión se borrarán de este dispositivo. Expórtalos antes si necesitas una copia.",
+    "exportChanges": "Exportar cambios"
+  }
 };
 
 export default es;

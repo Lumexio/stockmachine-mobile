@@ -10,6 +10,8 @@ import { useThemeStore } from '@store/theme-store';
 import { Colors } from '@constants/theme';
 import { apiClient } from '@api/axios-client';
 import { useStripe } from '@stripe/stripe-react-native';
+import { ChangePasswordForm } from '@features/auth/components/ChangePasswordForm';
+import { confirmLogout } from '../confirm-logout';
 
 export function ProfileScreen() {
   const { t } = useTranslation();
@@ -23,9 +25,6 @@ export function ProfileScreen() {
   const { initPaymentSheet, presentPaymentSheet } = useStripe();
   const [isInitializingCheckout, setIsInitializingCheckout] = useState(false);
 
-  const [newPassword, setNewPassword] = useState('');
-  const [confirmPassword, setConfirmPassword] = useState('');
-  const [savingPassword, setSavingPassword] = useState(false);
 
   const isOwnerOrAdmin = user?.role === 'owner' || user?.role === 'admin';
 
@@ -58,16 +57,7 @@ export function ProfileScreen() {
   const userAccountType = user?.account_type || 'team';
   const currentPlan = user?.organization?.plan_id || 'free';
 
-  const handleLogout = () => {
-    Alert.alert(t('auth.logout'), `${t('auth.logout')}?`, [
-      { text: t('actions.cancel'), style: 'cancel' },
-      {
-        text: t('auth.logout'),
-        style: 'destructive',
-        onPress: () => logout(),
-      },
-    ]);
-  };
+  const handleLogout = () => confirmLogout(t, () => logout());
 
   const handleClearData = () => {
     Alert.alert('Clear All Data', 'Are you sure you want to erase all local data? This cannot be undone.', [
@@ -120,27 +110,6 @@ export function ProfileScreen() {
       Alert.alert('Error', e?.response?.data?.message || e.message || 'Failed to update profile');
     } finally {
       setSavingProfile(false);
-    }
-  };
-
-  const handleChangePassword = async () => {
-    if (!newPassword) return;
-    if (newPassword !== confirmPassword) {
-      Alert.alert('Error', 'Passwords do not match');
-      return;
-    }
-    setSavingPassword(true);
-    try {
-      await apiClient.post('/auth/change-password', {
-        newPassword: newPassword,
-      });
-      Alert.alert('Success', 'Password updated successfully');
-      setNewPassword('');
-      setConfirmPassword('');
-    } catch (e: any) {
-      Alert.alert('Error', e?.response?.data?.message || e.message || 'Failed to update password');
-    } finally {
-      setSavingPassword(false);
     }
   };
 
@@ -286,6 +255,8 @@ export function ProfileScreen() {
               </Text>
             </TouchableOpacity>
           </View>
+        <ChangePasswordForm />
+
         {/* Account Logout */}
         <TouchableOpacity
           onPress={handleLogout}

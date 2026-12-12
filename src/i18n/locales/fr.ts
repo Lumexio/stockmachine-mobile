@@ -39,7 +39,31 @@ const fr: Translations = {
     "orgDesc": "Inventaire multi-sites pour les équipes",
     "forgotPassword": "Mot de passe oublié ?",
     "continueOffline": "Continuer hors ligne",
-    "error": "Erreur"
+    "error": "Erreur",
+    "resetRequired": "Pour votre sécurité, définissez un nouveau mot de passe. Nous vous enverrons un code par e-mail.",
+    "reset": {
+      "title": "Réinitialiser le mot de passe",
+      "intro": "Saisissez l'e-mail de votre compte et nous vous enverrons un code de réinitialisation.",
+      "sendCode": "Envoyer le code",
+      "codeSent": "Si cet e-mail correspond à un compte, nous y avons envoyé un code. Il expire dans 30 minutes.",
+      "code": "Code de réinitialisation",
+      "newPassword": "Nouveau mot de passe",
+      "confirmPassword": "Confirmer le nouveau mot de passe",
+      "submit": "Enregistrer le nouveau mot de passe",
+      "success": "Mot de passe mis à jour. Vous pouvez vous connecter.",
+      "mismatch": "Les mots de passe ne correspondent pas",
+      "tooShort": "Utilisez au moins 8 caractères",
+      "invalidCode": "Code invalide ou expiré",
+      "resend": "Envoyer un nouveau code",
+      "failed": "Une erreur s'est produite. Réessayez."
+    },
+    "changePassword": {
+      "title": "Sécurité et mot de passe",
+      "currentPassword": "Mot de passe actuel",
+      "submit": "Mettre à jour le mot de passe",
+      "success": "Mot de passe mis à jour",
+      "wrongCurrent": "Le mot de passe actuel est incorrect"
+    }
   },
   "actions": {
     "create": "Créer",
@@ -303,10 +327,13 @@ const fr: Translations = {
   "sync": {
     "online": "En ligne",
     "offline": "Hors ligne",
-    "failed": "Échec sync"
-  },
-  "-": "TODO: -",
-  "react-native": "TODO: react-native"
+    "failed": "Échec sync",
+    "rejectedTitle": "Certaines modifications n'ont pas été enregistrées",
+    "rejectedBody": "Le serveur a refusé ces modifications hors ligne ; elles ont été retirées de la file :",
+    "unsyncedTitle": "Modifications non synchronisées",
+    "unsyncedBody": "{{count}} modification(s) faites hors ligne n'ont pas atteint le serveur. La déconnexion les supprime de cet appareil. Exportez-les d'abord si vous avez besoin d'une copie.",
+    "exportChanges": "Exporter les modifications"
+  }
 };
 
 export default fr;

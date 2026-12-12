@@ -78,6 +78,7 @@ export const useProductsStore = create<ProductsState>()(
           rack_id: dto.rack_id ?? null,
           status_id: dto.status_id ?? null,
           supplier_id: dto.supplier_id ?? null,
+          barcode: dto.barcode ?? null,
           cost_price: dto.cost_price ?? 0,
           selling_price: dto.selling_price ?? 0,
           min_stock: dto.min_stock ?? 0,

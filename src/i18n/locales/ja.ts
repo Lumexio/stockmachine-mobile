@@ -39,7 +39,31 @@ const ja: Translations = {
     "orgDesc": "チーム向け複数拠点の在庫管理",
     "forgotPassword": "パスワードをお忘れですか？",
     "continueOffline": "オフラインで続ける",
-    "error": "エラー"
+    "error": "エラー",
+    "resetRequired": "セキュリティのため、新しいパスワードを設定してください。メールでコードをお送りします。",
+    "reset": {
+      "title": "パスワードの再設定",
+      "intro": "アカウントのメールアドレスを入力すると、再設定コードをお送りします。",
+      "sendCode": "コードを送信",
+      "codeSent": "そのメールアドレスのアカウントがあれば、コードを送信しました。有効期限は30分です。",
+      "code": "再設定コード",
+      "newPassword": "新しいパスワード",
+      "confirmPassword": "新しいパスワード（確認）",
+      "submit": "新しいパスワードを設定",
+      "success": "パスワードを更新しました。ログインできます。",
+      "mismatch": "パスワードが一致しません",
+      "tooShort": "8文字以上にしてください",
+      "invalidCode": "コードが無効か期限切れです",
+      "resend": "新しいコードを送信",
+      "failed": "問題が発生しました。もう一度お試しください。"
+    },
+    "changePassword": {
+      "title": "セキュリティとパスワード",
+      "currentPassword": "現在のパスワード",
+      "submit": "パスワードを更新",
+      "success": "パスワードを更新しました",
+      "wrongCurrent": "現在のパスワードが正しくありません"
+    }
   },
   "actions": {
     "create": "作成",
@@ -303,10 +327,13 @@ const ja: Translations = {
   "sync": {
     "online": "オンライン",
     "offline": "オフライン",
-    "failed": "同期失敗"
-  },
-  "-": "TODO: -",
-  "react-native": "TODO: react-native"
+    "failed": "同期失敗",
+    "rejectedTitle": "一部の変更は保存されませんでした",
+    "rejectedBody": "サーバーがこれらのオフライン変更を拒否したため、キューから削除しました：",
+    "unsyncedTitle": "未同期の変更",
+    "unsyncedBody": "オフラインで行った {{count}} 件の変更がまだサーバーに届いていません。ログアウトするとこの端末から削除されます。必要な場合は先にエクスポートしてください。",
+    "exportChanges": "変更をエクスポート"
+  }
 };
 
 export default ja;

@@ -13,6 +13,7 @@ import { useThemeStore } from '@store/theme-store';
 import { useAuthStore } from '@store/auth-store';
 import { useProductsStore } from '../store/products-store';
 import { NAV_KEYS } from '@constants/nav-keys';
+import { Colors } from '@constants/theme';
 import type { ProductsStackParamList } from '../types';
 
 type Props = NativeStackScreenProps<
@@ -23,7 +24,7 @@ type Props = NativeStackScreenProps<
 export function ProductListScreen({ navigation, route }: Props) {
   const { t } = useTranslation();
   const { colors } = useThemeStore();
-  const { products, loading, fetchAll } = useProductsStore();
+  const { products, loading, error, fetchAll } = useProductsStore();
   const currentLocationId = useAuthStore(s => s.currentLocationId);
   const user = useAuthStore(s => s.user);
   const [search, setSearch] = useState('');
@@ -70,6 +71,11 @@ export function ProductListScreen({ navigation, route }: Props) {
           onChangeText={setSearch}
           testID="search-input"
         />
+        {error ? (
+          <Text className="mt-2 text-sm" style={{ color: Colors.primary }} testID="products-error">
+            {error}
+          </Text>
+        ) : null}
       </View>
 
       <FlatList

@@ -3,6 +3,9 @@ import * as SecureStore from 'expo-secure-store';
 import { http, HttpResponse } from 'msw';
 import { server } from '../test-utils/msw-server';
 import { useAuthStore } from './auth-store';
+import { useSyncStore } from './sync-store';
+import { clearAccountData } from './account-data';
+import { useProductsStore } from '@features/products/store/products-store';
 import { ACCESS_TOKEN_KEY, REFRESH_TOKEN_KEY } from '@api/axios-client';
 
 const mockSecureStoreMap = new Map<string, string>();
@@ -106,6 +109,31 @@ describe('Auth Store (useAuthStore)', () => {
     });
   });
 
+  describe('joining an organisation (F-009)', () => {
+    test('login with an invite code refreshes the token and loads the new organisation\'s locations', async () => {
+      let locationsAuth: string | null = null;
+      server.use(
+        http.post('*/auth/login', () => HttpResponse.json({
+          data: { access_token: 'old', refresh_token: 'refresh', user: { id: 1, name: 'B', email: 'b@x.io', role: 'owner', org_id: 10 } },
+        })),
+        http.post('*/invitations/accept', () => HttpResponse.json({ data: {} })),
+        http.post('*/auth/refresh', () => HttpResponse.json({ data: { access_token: 'new-org-token' } })),
+        http.get('*/auth/me', () => HttpResponse.json({ data: { id: 1, name: 'B', email: 'b@x.io', role: 'member', org_id: 20 } })),
+        http.get('*/organizations/20/locations', ({ request }) => {
+          locationsAuth = request.headers.get('Authorization');
+          return HttpResponse.json({ data: [{ id: 30, name: 'Main', org_id: 20 }] });
+        }),
+      );
+      useAuthStore.setState({ pendingInviteCode: 'ABC123', currentLocationId: 7 });
+
+      await useAuthStore.getState().login('b@x.io', 'password1');
+
+      expect(locationsAuth).toBe('Bearer new-org-token');
+      expect(useAuthStore.getState().currentLocationId).toBe(30);
+      expect(mockSecureStoreMap.get(ACCESS_TOKEN_KEY)).toBe('new-org-token');
+    });
+  });
+
   describe('register', () => {
     test('successful registration sets tokens and authenticates user', async () => {
       const mockUser = {
@@ -158,6 +186,51 @@ describe('Auth Store (useAuthStore)', () => {
           password: 'password123',
         })
       ).rejects.toThrow('Email already exists');
+    });
+  });
+
+  describe('account data on the device (F-004)', () => {
+    const queued = { operation: 'withdrawal' as const, endpoint: 'products', payload: { id: 9, quantity: 3 } };
+    const loginAs = (id: number) => {
+      server.use(
+        http.post('*/auth/login', () => HttpResponse.json({
+          data: { access_token: 'a', refresh_token: 'r', user: { id, name: 'U', email: 'u@x.io', role: 'owner', org_id: null } },
+        })),
+      );
+      return useAuthStore.getState().login('u@x.io', 'password1');
+    };
+
+    beforeEach(() => {
+      clearAccountData();
+    });
+
+    test('logout empties the sync queue and cached products', async () => {
+      await useSyncStore.getState().enqueueOperation(queued);
+      useProductsStore.setState({ products: [{ id: 9, name: 'Flour' } as any] });
+
+      await useAuthStore.getState().logout();
+
+      expect(useSyncStore.getState().queue).toEqual([]);
+      expect(useProductsStore.getState().products).toEqual([]);
+    });
+
+    test('the same account signing in again keeps its unsynced work', async () => {
+      await loginAs(1);
+      await useSyncStore.getState().enqueueOperation(queued);
+
+      await loginAs(1); // e.g. after its session expired
+
+      expect(useSyncStore.getState().queue).toHaveLength(1);
+    });
+
+    test('a different account signing in does not inherit the previous one\'s queue', async () => {
+      await loginAs(1);
+      await useSyncStore.getState().enqueueOperation(queued);
+
+      await loginAs(2);
+
+      expect(useSyncStore.getState().queue).toEqual([]);
+      expect(useSyncStore.getState().ownerId).toBe(2);
     });
   });
 
@@ -274,6 +347,24 @@ describe('Auth Store (useAuthStore)', () => {
       expect(state.user).toEqual(mockUser);
       expect(state.isAuthenticated).toBe(true);
       expect(state.locations).toEqual([{ id: 501, name: 'Org Loc', org_id: 50 }]);
+    });
+
+    test('an expired access token is refreshed at startup instead of signing out (backend F-011)', async () => {
+      mockSecureStoreMap.set(ACCESS_TOKEN_KEY, 'expired');
+      mockSecureStoreMap.set(REFRESH_TOKEN_KEY, 'refresh');
+      server.use(
+        http.get('*/auth/me', ({ request }) =>
+          request.headers.get('Authorization') === 'Bearer fresh'
+            ? HttpResponse.json({ data: { id: 1, name: 'A', email: 'a@x.io', role: 'owner', org_id: null } })
+            : HttpResponse.json({ message: 'Unauthorized' }, { status: 401 })),
+        http.post('*/auth/refresh', () => HttpResponse.json({ data: { access_token: 'fresh' } })),
+      );
+
+      await useAuthStore.getState().loadFromStorage();
+
+      expect(useAuthStore.getState().isAuthenticated).toBe(true);
+      expect(mockSecureStoreMap.get(ACCESS_TOKEN_KEY)).toBe('fresh');
+      expect(mockSecureStoreMap.get(REFRESH_TOKEN_KEY)).toBe('refresh');
     });
 
     test('invalidates token on 401 response from /auth/me', async () => {

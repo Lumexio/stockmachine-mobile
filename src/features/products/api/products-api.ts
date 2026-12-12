@@ -34,6 +34,7 @@ export interface CreateProductDto {
   cost_price?: number;
   selling_price?: number;
   min_stock?: number;
+  barcode?: string;
 }
 
 export interface StockActionDto {

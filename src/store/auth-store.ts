@@ -1,7 +1,8 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as SecureStore from 'expo-secure-store';
 import { create } from 'zustand';
-import { ACCESS_TOKEN_KEY, REFRESH_TOKEN_KEY } from '@api/axios-client';
+import { ACCESS_TOKEN_KEY, REFRESH_TOKEN_KEY, apiClient } from '@api/axios-client';
+import { claimAccountData, clearAccountData } from './account-data';
 
 const BASE_URL =
   process.env.EXPO_PUBLIC_API_URL ?? 'http://localhost:3000/api/v1';
@@ -53,7 +54,7 @@ interface AuthState {
   loadFromStorage: () => Promise<void>;
   updateUser: (updates: Partial<AuthUser>) => void;
   setCurrentLocationId: (id: number | null) => void;
-  fetchLocations: (token?: string) => Promise<void>;
+  fetchLocations: () => Promise<void>;
   addLocalLocation: (name: string) => Promise<void>;
 }
 
@@ -97,21 +98,18 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     });
   },
 
-  fetchLocations: async (tokenParam) => {
-    const state = get();
-    const token = tokenParam || (await SecureStore.getItemAsync(ACCESS_TOKEN_KEY));
-    if (!token || !state.user?.org_id) return;
+  fetchLocations: async () => {
+    const orgId = get().user?.org_id;
+    if (!orgId) return;
     try {
-      const res = await fetch(`${BASE_URL}/organizations/${state.user.org_id}/locations`, {
-        headers: { Authorization: `Bearer ${token}` }
-      });
-      if (res.ok) {
-        const { data } = await res.json();
-        const locations = data || [];
-        set({ locations });
-        if (locations.length > 0 && !state.currentLocationId) {
-          set({ currentLocationId: locations[0].id });
-        }
+      // apiClient refreshes an expired access token (they last minutes, not days).
+      const { data } = await apiClient.get(`/organizations/${orgId}/locations`);
+      const locations = data?.data || [];
+      set({ locations });
+      // A stored location that is gone (deleted, or another account's) would make inventory calls 404; 0 is "all".
+      const current = get().currentLocationId;
+      if (current !== 0 && !locations.some((l: { id: number }) => l.id === current)) {
+        get().setCurrentLocationId(locations[0]?.id ?? null);
       }
     } catch (e) {
       console.warn('Failed to fetch locations', e);
@@ -134,6 +132,21 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       });
       if (res.ok) {
         set({ pendingInviteCode: null });
+        // The token still names the old organisation; a refreshed token names the new one,
+        // and the old organisation's location must not be kept.
+        const refreshToken = await SecureStore.getItemAsync(REFRESH_TOKEN_KEY);
+        const refreshRes = await fetch(`${BASE_URL}/auth/refresh`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ refresh_token: refreshToken }),
+        });
+        if (refreshRes.ok) {
+          const { data } = await refreshRes.json();
+          token = data.access_token as string;
+          await SecureStore.setItemAsync(ACCESS_TOKEN_KEY, token);
+        }
+        await AsyncStorage.removeItem(CURRENT_LOC_ID_KEY);
+        set({ currentLocationId: null, locations: [] });
         const meRes = await fetch(`${BASE_URL}/auth/me`, {
           headers: { Authorization: `Bearer ${token}` }
         });
@@ -162,9 +175,10 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     const { data } = await res.json();
     await storeTokens(data.access_token, data.refresh_token);
     await AsyncStorage.setItem(IS_OFFLINE_KEY, 'false');
+    claimAccountData(data.user.id);
     set({ user: data.user, isAuthenticated: true, isOffline: false });
     await get().processPendingInvite(data.access_token);
-    await get().fetchLocations(data.access_token);
+    await get().fetchLocations();
   },
 
   register: async (dto) => {
@@ -182,9 +196,10 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     const { data } = await res.json();
     await storeTokens(data.access_token, data.refresh_token);
     await AsyncStorage.setItem(IS_OFFLINE_KEY, 'false');
+    claimAccountData(data.user.id);
     set({ user: data.user, isAuthenticated: true, isOffline: false });
     await get().processPendingInvite(data.access_token);
-    await get().fetchLocations(data.access_token);
+    await get().fetchLocations();
   },
 
   logout: async () => {
@@ -203,6 +218,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       await AsyncStorage.setItem(IS_OFFLINE_KEY, 'false');
       await AsyncStorage.removeItem(LOCAL_LOCATIONS_KEY);
       await AsyncStorage.removeItem(CURRENT_LOC_ID_KEY);
+      clearAccountData();
       set({ user: null, isAuthenticated: false, isOffline: false, currentLocationId: null, locations: [] });
     }
   },
@@ -242,20 +258,15 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     const token = await SecureStore.getItemAsync(ACCESS_TOKEN_KEY);
     if (!token) return;
     try {
-      const res = await fetch(`${BASE_URL}/auth/me`, {
-        headers: { Authorization: `Bearer ${token}` },
-      });
-      if (res.ok) {
-        const { data } = await res.json();
-        set({ user: data, isAuthenticated: true, isOffline: false });
-        await get().fetchLocations(token);
-      } else {
-        await clearTokens();
-      }
+      // apiClient refreshes an expired access token; only a refresh the server rejects ends the session.
+      const { data } = await apiClient.get('/auth/me');
+      set({ user: data.data, isAuthenticated: true, isOffline: false });
+      await get().fetchLocations();
     } catch {
       // Network unavailable — remain unauthenticated until next online check
     }
   },
+
 
   updateUser: (updates) => set((state) => ({ user: state.user ? { ...state.user, ...updates } : null })),
 }));

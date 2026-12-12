@@ -103,8 +103,8 @@ export function LocationPicker() {
               <>
                 <Text style={{ color: colors.text, fontSize: 18, fontWeight: 'bold', marginBottom: 16 }}>New Location</Text>
                 {!!locationError && (
-                  <View style={{ backgroundColor: `${Colors.error}20`, padding: 12, borderRadius: 8, marginBottom: 16 }}>
-                    <Text style={{ color: Colors.error, fontSize: 14 }}>{locationError}</Text>
+                  <View style={{ backgroundColor: `${Colors.primary}20`, padding: 12, borderRadius: 8, marginBottom: 16 }}>
+                    <Text style={{ color: Colors.primary, fontSize: 14 }}>{locationError}</Text>
                   </View>
                 )}
                 <TextInput
