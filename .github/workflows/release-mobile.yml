@@ -49,7 +49,9 @@ jobs:
         uses: gradle/actions/setup-gradle@v3
         with:
           gradle-version: wrapper
-          cache-read-only: ${{ github.ref != 'refs/heads/main' }}
+          # Releases run only from tags or manual dispatch, so let them save the cache
+          # (a refs/heads/main check never matched: tag refs are refs/tags/*, the branch is master).
+          cache-read-only: false
 
       - name: Cache React Native C++ 
         uses: actions/cache@v4
@@ -61,7 +63,8 @@ jobs:
           restore-keys: android-build-
 
       - name: Build APK (Fast Arm64 Only)
-        run: npm run build-android
+        # One retry: Gradle plugin downloads (e.g. foojay-resolver-convention) fail transiently on runners.
+        run: npm run build-android || (sleep 30 && npm run build-android)
         env:
           # ponytail: Build ONLY for modern Androids (arm64) to cut 30min C++ compile time down to 5mins
           ORG_GRADLE_PROJECT_reactNativeArchitectures: arm64-v8a
