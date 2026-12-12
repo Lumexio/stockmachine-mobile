@@ -1,5 +1,5 @@
 import React from 'react';
-import { render } from '@testing-library/react-native';
+import { render, screen, fireEvent } from '@testing-library/react-native';
 import { ProductFormScreen } from './ProductFormScreen';
 import { NavigationContainer } from '@react-navigation/native';
 
@@ -21,13 +21,10 @@ jest.mock('@react-navigation/native', () => ({
   }),
 }));
 
+// One shared object: a fresh fetchById per render would re-run the screen's load effect forever.
+const mockProductsStore = { selectedProduct: null, create: jest.fn(), update: jest.fn(), fetchById: jest.fn() };
 jest.mock('../store/products-store', () => ({
-  useProductsStore: () => ({
-    selectedProduct: null,
-    create: jest.fn(),
-    update: jest.fn(),
-    fetchById: jest.fn(),
-  }),
+  useProductsStore: () => mockProductsStore,
 }));
 
 jest.mock('@store/theme-store', () => ({
@@ -43,20 +40,40 @@ jest.mock('@store/theme-store', () => ({
   }),
 }));
 
+jest.mock('@api/axios-client', () => ({
+  apiClient: { get: jest.fn(() => Promise.resolve({ data: { data: [] } })) },
+}));
+
 jest.mock('expo-camera', () => ({
   CameraView: 'CameraView',
   useCameraPermissions: () => [{ granted: true }, jest.fn()],
 }));
 
 describe('ProductFormScreen', () => {
-  it('renders the barcode input field', () => {
-    const { getByTestId } = render(
+  it('renders the barcode input field', async () => {
+    const props = { route: { params: {} }, navigation: { goBack: jest.fn(), navigate: jest.fn(), setOptions: jest.fn(), addListener: jest.fn(() => jest.fn()) } } as any;
+    await render(
       <NavigationContainer>
-        <ProductFormScreen />
+        <ProductFormScreen {...props} />
       </NavigationContainer>
     );
-    
-    const barcodeInput = getByTestId('barcode-input');
-    expect(barcodeInput).toBeTruthy();
+
+    expect(screen.getByTestId('barcode-input')).toBeTruthy();
+  });
+
+  it('saves minimum stock 0 and decimal quantities as entered (F-010)', async () => {
+    const props = { route: { params: {} }, navigation: { goBack: jest.fn(), navigate: jest.fn(), setOptions: jest.fn(), addListener: jest.fn(() => jest.fn()) } } as any;
+    await render(
+      <NavigationContainer>
+        <ProductFormScreen {...props} />
+      </NavigationContainer>
+    );
+
+    await fireEvent.changeText(screen.getByTestId('name-input'), 'Flour');
+    await fireEvent.changeText(screen.getByTestId('quantity-input'), '2.5');
+    await fireEvent.changeText(screen.getByTestId('min-stock-input'), '0');
+    await fireEvent.press(screen.getByTestId('save-button'));
+
+    expect(mockProductsStore.create).toHaveBeenCalledWith(expect.objectContaining({ quantity: 2.5, min_stock: 0 }));
   });
 });

@@ -19,6 +19,7 @@ import { useSyncStore } from '@store/sync-store';
 import { NAV_KEYS } from '@constants/nav-keys';
 import { apiClient } from '@api/axios-client';
 import * as FileSystem from 'expo-file-system';
+import { ForgotPasswordModal } from '../components/ForgotPasswordModal';
 
 type Props = NativeStackScreenProps<AuthStackParamList, typeof NAV_KEYS.LOGIN>;
 
@@ -31,6 +32,8 @@ export function LoginScreen({ navigation }: Props) {
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState('');
+  const [forgotVisible, setForgotVisible] = useState(false);
 
   const [inviteModalVisible, setInviteModalVisible] = useState(false);
   const [inviteCodeInput, setInviteCodeInput] = useState('');
@@ -77,7 +80,14 @@ export function LoginScreen({ navigation }: Props) {
       useSyncStore.setState({ queue: [] });
       await login(email, password);
     } catch (err) {
-      setError(err instanceof Error ? err.message : t('auth.invalidCredentials'));
+      const message = err instanceof Error ? err.message : '';
+      if (message === 'PASSWORD_RESET_REQUIRED') {
+        // Account from before the move off Appwrite whose old password can no longer be checked.
+        setError(t('auth.resetRequired'));
+        setForgotVisible(true);
+      } else {
+        setError(message || t('auth.invalidCredentials'));
+      }
     } finally {
       setLoading(false);
     }
@@ -141,9 +151,28 @@ export function LoginScreen({ navigation }: Props) {
             testID="password-input"
           />
 
-          <Text className="text-red-400 text-xs text-right mb-6">
-            {t('auth.forgotPassword')}
-          </Text>
+          <TouchableOpacity onPress={() => setForgotVisible(true)} testID="forgot-password" className="self-end mb-6">
+            <Text className="text-red-400 text-xs text-right">{t('auth.forgotPassword')}</Text>
+          </TouchableOpacity>
+
+          {!!notice && (
+            <Text className="text-green-700 text-sm text-center mb-4" testID="login-notice">
+              {notice}
+            </Text>
+          )}
+
+          <ForgotPasswordModal
+            visible={forgotVisible}
+            initialEmail={email}
+            onClose={() => setForgotVisible(false)}
+            onDone={(resetEmail) => {
+              setForgotVisible(false);
+              setEmail(resetEmail);
+              setPassword('');
+              setError(null);
+              setNotice(t('auth.reset.success'));
+            }}
+          />
 
           <TouchableOpacity
             onPress={handleLogin}

@@ -11,6 +11,7 @@ import {
 import { useTranslation } from 'react-i18next';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useThemeStore } from '@store/theme-store';
+import { Colors } from '@constants/theme';
 import { useCategoriesStore } from '../store/categories-store';
 import { NAV_KEYS } from '@constants/nav-keys';
 import type { CategoriesStackParamList } from '../types';
@@ -74,8 +75,8 @@ export function CategoryFormScreen({ route, navigation }: Props) {
   return (
     <ScrollView className="flex-1" style={{ backgroundColor: colors.background }}>
         {!!formError && (
-          <View style={{ backgroundColor: `${colors.notification || '#B00020'}20`, padding: 12, borderRadius: 8, marginBottom: 16, marginTop: 16, marginHorizontal: 16 }}>
-            <Text style={{ color: colors.notification || '#B00020', fontSize: 14 }}>{formError}</Text>
+          <View style={{ backgroundColor: `${Colors.primary}20`, padding: 12, borderRadius: 8, marginBottom: 16, marginTop: 16, marginHorizontal: 16 }}>
+            <Text style={{ color: Colors.primary, fontSize: 14 }}>{formError}</Text>
           </View>
         )}
       <View className="p-4" style={{ gap: 16 }}>

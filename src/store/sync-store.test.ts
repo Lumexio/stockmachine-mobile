@@ -1,7 +1,9 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { http, HttpResponse } from 'msw';
 import { server } from '../test-utils/msw-server';
+import { Alert } from 'react-native';
 import { useSyncStore } from './sync-store';
+import { useAuthStore } from './auth-store';
 
 jest.mock('@react-native-async-storage/async-storage', () =>
   require('@react-native-async-storage/async-storage/jest/async-storage-mock')
@@ -46,6 +48,7 @@ describe('Sync Store (useSyncStore)', () => {
         endpoint: 'products',
         payload: { name: 'Local Product' },
         localId: -1,
+        locationId: null,
       });
     });
 
@@ -108,7 +111,8 @@ describe('Sync Store (useSyncStore)', () => {
       const state = useSyncStore.getState();
       expect(state.queue.length).toBe(0);
       expect(state.idMap['products']?.[-100]).toBe(888);
-      expect(createdPayload).toEqual({ name: 'New Offline Widget', price: 20 });
+      // price is not a product field, and the API rejects unknown keys
+      expect(createdPayload).toEqual({ name: 'New Offline Widget' });
     });
 
     test('replays update operation resolving foreign keys from idMap', async () => {
@@ -137,7 +141,7 @@ describe('Sync Store (useSyncStore)', () => {
 
       expect(useSyncStore.getState().queue.length).toBe(0);
       expect(targetId).toBe('100');
-      expect(updatedPayload).toEqual({ id: -1, name: 'Updated Widget', category_id: 20 });
+      expect(updatedPayload).toEqual({ name: 'Updated Widget', category_id: 20 });
     });
 
     test('replays delete operation resolving local ID to backend ID', async () => {
@@ -163,6 +167,24 @@ describe('Sync Store (useSyncStore)', () => {
 
       expect(useSyncStore.getState().queue.length).toBe(0);
       expect(deletedId).toBe('200');
+    });
+
+    test('replays a queued movement at the location it was made in (F-008)', async () => {
+      let sentLocation: string | null = null;
+      server.use(
+        http.post('*/products/9/withdrawal', ({ request }) => {
+          sentLocation = request.headers.get('X-Location-Id');
+          return HttpResponse.json({ data: {} });
+        }),
+      );
+      useAuthStore.setState({ currentLocationId: 1 });
+      await useSyncStore.getState().enqueueOperation({ operation: 'withdrawal', endpoint: 'products', payload: { id: 9, quantity: 3 } });
+      useAuthStore.setState({ currentLocationId: 2 });
+
+      await useSyncStore.getState().runSync();
+
+      expect(sentLocation).toBe('1');
+      useAuthStore.setState({ currentLocationId: null });
     });
 
     test('replays stock entry and withdrawal operations', async () => {
@@ -271,9 +293,55 @@ describe('Sync Store (useSyncStore)', () => {
         payload: { id: 50 },
       });
 
+      const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => undefined);
       await useSyncStore.getState().runSync();
 
       expect(useSyncStore.getState().queue.length).toBe(0);
+      expect(alert).toHaveBeenCalledWith('Some changes were not saved', expect.stringContaining('Validation failed'));
+    });
+
+    test('keeps the whole queue on a 502, e.g. during a deploy (F-003)', async () => {
+      server.use(http.post('*/products', () => HttpResponse.json({ message: 'Bad Gateway' }, { status: 502 })));
+      await useSyncStore.getState().enqueueOperation({ operation: 'create', endpoint: 'products', payload: { name: 'A' } });
+      await useSyncStore.getState().enqueueOperation({ operation: 'create', endpoint: 'products', payload: { name: 'B' } });
+
+      await useSyncStore.getState().runSync();
+
+      expect(useSyncStore.getState().queue.map((q) => q.payload.name)).toEqual(['A', 'B']);
+    });
+
+    test('sends a movement on an item created earlier in the same run to its new server id (F-005)', async () => {
+      let entryId: string | undefined;
+      server.use(
+        http.post('*/products', () => HttpResponse.json({ data: { id: 777 } })),
+        http.post('*/products/*/entry', ({ request }) => {
+          const parts = request.url.split('/');
+          entryId = parts[parts.length - 2];
+          return HttpResponse.json({ success: true });
+        })
+      );
+      await useSyncStore.getState().enqueueOperation({ operation: 'create', endpoint: 'products', payload: { name: 'New' }, localId: -9 });
+      await useSyncStore.getState().enqueueOperation({ operation: 'entry', endpoint: 'products', payload: { id: -9, quantity: 2 } });
+
+      await useSyncStore.getState().runSync();
+
+      expect(entryId).toBe('777');
+      expect(useSyncStore.getState().queue).toHaveLength(0);
+    });
+
+    test('sends empty optional text as null (F-002)', async () => {
+      let body: any;
+      server.use(http.post('*/suppliers', async ({ request }) => {
+        body = await request.json();
+        return HttpResponse.json({ data: { id: 1 } });
+      }));
+      await useSyncStore.getState().enqueueOperation({
+        operation: 'create', endpoint: 'suppliers', payload: { name: 'Acme', email: '', org_id: 3, _unsynced: true },
+      });
+
+      await useSyncStore.getState().runSync();
+
+      expect(body).toEqual({ name: 'Acme', email: null });
     });
   });
 });

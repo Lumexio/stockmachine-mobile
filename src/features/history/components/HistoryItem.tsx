@@ -1,4 +1,5 @@
 import React from 'react';
+import { parseServerDate } from '../../../utils/server-date';
 import { View, Text } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import type { HistoryRecord } from '../api/history-api';
@@ -18,7 +19,7 @@ interface HistoryItemProps {
 export function HistoryItem({ record }: HistoryItemProps) {
   const { t } = useTranslation();
   const badgeColor = OPERATION_COLORS[record.operation] ?? '#9E9E9E';
-  const date = new Date(record.created_at).toLocaleDateString();
+  const date = parseServerDate(record.created_at).toLocaleDateString();
 
   const qtyChange =
     record.quantity_before !== null && record.quantity_after !== null
