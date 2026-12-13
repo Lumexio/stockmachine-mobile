@@ -351,6 +351,10 @@ const fr: Translations = {
   },
   "team": {
     "invite": "Inviter un membre"
+  },
+  "support": {
+    "badge": "Supporter",
+    "buyCoffee": "Offrir un café au développeur"
   }
 };
 

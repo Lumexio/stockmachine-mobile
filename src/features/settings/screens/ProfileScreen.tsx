@@ -14,6 +14,8 @@ import { ChangePasswordForm } from '@features/auth/components/ChangePasswordForm
 import { confirmLogout } from '../confirm-logout';
 
 const WEB_PROFILE_URL = 'https://app.stockmachine.online/profile';
+// Same payment link as the website footer; the user id lets the backend match the payment to this account.
+const SUPPORT_LINK = 'https://buy.stripe.com/aFa3cw4SR4iKerM8TgdnW00';
 
 export function ProfileScreen() {
   const { t } = useTranslation();
@@ -245,6 +247,12 @@ export function ProfileScreen() {
                  <Text className="text-sm" style={{ color: colors.textSecondary }}>
                    {user.email}
                  </Text>
+                 {!!user.supporter_since && (
+                   <View className="flex-row items-center mt-1" testID="supporter-badge">
+                     <MaterialCommunityIcons name="coffee" size={14} color={Colors.primary} style={{ marginRight: 4 }} />
+                     <Text className="text-xs font-bold" style={{ color: Colors.primary }}>{t('support.badge')}</Text>
+                   </View>
+                 )}
               </View>
             </View>
             
@@ -273,6 +281,17 @@ export function ProfileScreen() {
             <Text className="font-bold text-base" style={{ color: colors.text }}>{t('team.invite')}</Text>
           </TouchableOpacity>
         )}
+
+        <TouchableOpacity
+          onPress={() => Linking.openURL(`${SUPPORT_LINK}?client_reference_id=${user.id}`)}
+          className="rounded-3xl py-4 items-center flex-row justify-center"
+          style={{ backgroundColor: colors.card, borderWidth: 1, borderColor: colors.border }}
+          accessibilityRole="link"
+          testID="buy-coffee"
+        >
+          <MaterialCommunityIcons name="coffee" size={20} color={colors.text} style={{ marginRight: 8 }} />
+          <Text className="font-bold text-base" style={{ color: colors.text }}>{t('support.buyCoffee')}</Text>
+        </TouchableOpacity>
 
         {/* Plans are bought and managed on the web (Stripe checkout and customer portal), one billing surface for every platform. */}
         {user?.role === 'owner' && (
