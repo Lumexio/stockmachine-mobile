@@ -344,6 +344,13 @@ const es: Translations = {
     "unsyncedTitle": "Cambios sin sincronizar",
     "unsyncedBody": "{{count}} cambio(s) hechos sin conexión no han llegado al servidor. Al cerrar sesión se borrarán de este dispositivo. Expórtalos antes si necesitas una copia.",
     "exportChanges": "Exportar cambios"
+  },
+  "billing": {
+    "planOnWeb": "Plan {{plan}} · Administra tu plan y pagos en la web",
+    "opensBrowser": "Abre la app web de StockMachine en tu navegador"
+  },
+  "team": {
+    "invite": "Invitar a un miembro"
   }
 };
 
