@@ -351,6 +351,10 @@ const ja: Translations = {
   },
   "team": {
     "invite": "メンバーを招待"
+  },
+  "support": {
+    "badge": "サポーター",
+    "buyCoffee": "開発者にコーヒーをおごる"
   }
 };
 
