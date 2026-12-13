@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { View, Text, TouchableOpacity, ScrollView, Alert, TextInput, Image, Modal, ActivityIndicator } from 'react-native';
+import { View, Text, TouchableOpacity, ScrollView, Alert, TextInput, Image, Modal, ActivityIndicator, Linking } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { Picker } from '@react-native-picker/picker';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
@@ -12,6 +12,8 @@ import { apiClient } from '@api/axios-client';
 import { useStripe } from '@stripe/stripe-react-native';
 import { ChangePasswordForm } from '@features/auth/components/ChangePasswordForm';
 import { confirmLogout } from '../confirm-logout';
+
+const WEB_PROFILE_URL = 'https://app.stockmachine.online/profile';
 
 export function ProfileScreen() {
   const { t } = useTranslation();
@@ -258,6 +260,36 @@ export function ProfileScreen() {
             </TouchableOpacity>
           </View>
         <ChangePasswordForm />
+
+        {isOwnerOrAdmin && (
+          <TouchableOpacity
+            onPress={() => setInviteModalVisible(true)}
+            className="rounded-3xl py-4 items-center flex-row justify-center"
+            style={{ backgroundColor: colors.card, borderWidth: 1, borderColor: colors.border }}
+            accessibilityRole="button"
+            testID="open-invite"
+          >
+            <MaterialCommunityIcons name="email-plus-outline" size={20} color={colors.text} style={{ marginRight: 8 }} />
+            <Text className="font-bold text-base" style={{ color: colors.text }}>{t('team.invite')}</Text>
+          </TouchableOpacity>
+        )}
+
+        {/* Plans are bought and managed on the web (Stripe checkout and customer portal), one billing surface for every platform. */}
+        {user?.role === 'owner' && (
+          <TouchableOpacity
+            onPress={() => Linking.openURL(WEB_PROFILE_URL)}
+            className="rounded-3xl py-4 items-center flex-row justify-center"
+            style={{ backgroundColor: colors.card, borderWidth: 1, borderColor: colors.border }}
+            accessibilityRole="link"
+            accessibilityHint={t('billing.opensBrowser')}
+            testID="manage-plan"
+          >
+            <MaterialCommunityIcons name="credit-card-settings-outline" size={20} color={colors.text} style={{ marginRight: 8 }} />
+            <Text className="font-bold text-base" style={{ color: colors.text }}>
+              {t('billing.planOnWeb', { plan: currentPlan.toUpperCase() })}
+            </Text>
+          </TouchableOpacity>
+        )}
 
         {/* Account Logout */}
         <TouchableOpacity
