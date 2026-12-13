@@ -351,6 +351,10 @@ const ru: Translations = {
   },
   "team": {
     "invite": "Пригласить участника"
+  },
+  "support": {
+    "badge": "Supporter",
+    "buyCoffee": "Угостить разработчика кофе"
   }
 };
 
