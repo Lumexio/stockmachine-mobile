@@ -20,6 +20,8 @@ export interface AuthUser {
   org_id: number | null;
   photo_url?: string | null;
   account_type?: 'individual' | 'team';
+  // false until the emailed code is entered; older servers omit it.
+  email_verified?: boolean;
   organization?: {
     plan_id: string;
   } | null;
