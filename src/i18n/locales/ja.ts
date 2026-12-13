@@ -344,6 +344,13 @@ const ja: Translations = {
     "unsyncedTitle": "未同期の変更",
     "unsyncedBody": "オフラインで行った {{count}} 件の変更がまだサーバーに届いていません。ログアウトするとこの端末から削除されます。必要な場合は先にエクスポートしてください。",
     "exportChanges": "変更をエクスポート"
+  },
+  "billing": {
+    "planOnWeb": "{{plan}} プラン · プランと支払いは Web で管理",
+    "opensBrowser": "ブラウザで StockMachine の Web アプリを開きます"
+  },
+  "team": {
+    "invite": "メンバーを招待"
   }
 };
 

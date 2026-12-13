@@ -342,6 +342,13 @@ const en = {
     "unsyncedTitle": "Unsynced changes",
     "unsyncedBody": "{{count}} change(s) made offline have not reached the server. Logging out deletes them from this device. Export them first if you need a copy.",
     "exportChanges": "Export changes"
+  },
+  "billing": {
+    "planOnWeb": "{{plan}} plan · Manage plan and billing on the web",
+    "opensBrowser": "Opens the StockMachine web app in your browser"
+  },
+  "team": {
+    "invite": "Invite a team member"
   }
 } as const;
 
