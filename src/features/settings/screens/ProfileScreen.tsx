@@ -43,7 +43,8 @@ export function ProfileScreen() {
       setInviteEmail('');
       setInviteRole('member');
     } catch (e: any) {
-      Alert.alert('Error', e?.response?.data?.message || 'Failed to send invite');
+      const message = e?.response?.data?.message;
+      Alert.alert('Error', message === 'EMAIL_NOT_VERIFIED' ? t('auth.verify.required') : message || 'Failed to send invite');
     } finally {
       setSendingInvite(false);
     }
@@ -156,6 +157,7 @@ export function ProfileScreen() {
       }
       Alert.alert('Success', 'Your subscription was successfully upgraded!');
     } catch (e: any) {
+      if (e?.response?.data?.message === 'EMAIL_NOT_VERIFIED') return Alert.alert(t('auth.verify.title'), t('auth.verify.required'));
       Alert.alert('Checkout Failed', e.message || 'An error occurred during checkout.');
     } finally {
       setIsInitializingCheckout(false);
