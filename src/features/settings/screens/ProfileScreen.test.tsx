@@ -57,4 +57,15 @@ describe('ProfileScreen plan and team buttons', () => {
     expect(screen.queryByTestId('open-invite')).toBeNull();
     expect(screen.queryByTestId('manage-plan')).toBeNull();
   });
+
+  it('shows the Supporter badge and opens the coffee link tagged with the user id', async () => {
+    mockUser = { ...user('member'), id: 5, supporter_since: '2026-12-13T00:00:00.000Z' };
+    const open = jest.spyOn(Linking, 'openURL').mockResolvedValue(true);
+    await render(<ProfileScreen />);
+
+    expect(screen.getByTestId('supporter-badge')).toBeTruthy();
+    await fireEvent.press(screen.getByTestId('buy-coffee'));
+    expect(open).toHaveBeenCalledWith('https://buy.stripe.com/aFa3cw4SR4iKerM8TgdnW00?client_reference_id=5');
+  });
 });
+

@@ -349,6 +349,10 @@ const en = {
   },
   "team": {
     "invite": "Invite a team member"
+  },
+  "support": {
+    "badge": "Supporter",
+    "buyCoffee": "Buy the dev a coffee"
   }
 } as const;
 
