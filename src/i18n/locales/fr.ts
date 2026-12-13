@@ -344,6 +344,13 @@ const fr: Translations = {
     "unsyncedTitle": "Modifications non synchronisées",
     "unsyncedBody": "{{count}} modification(s) faites hors ligne n'ont pas atteint le serveur. La déconnexion les supprime de cet appareil. Exportez-les d'abord si vous avez besoin d'une copie.",
     "exportChanges": "Exporter les modifications"
+  },
+  "billing": {
+    "planOnWeb": "Plan {{plan}} · Gérer le plan et la facturation sur le web",
+    "opensBrowser": "Ouvre l'application web StockMachine dans votre navigateur"
+  },
+  "team": {
+    "invite": "Inviter un membre"
   }
 };
 
