@@ -450,7 +450,7 @@ export function ProductFormScreen({ route, navigation }: Props) {
       </ScrollView>
 
       {!!formError && (
-        <View style={{ position: 'absolute', bottom: 20, left: 16, right: 16, backgroundColor: '#333333', padding: 16, borderRadius: 8, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.25, shadowRadius: 3.84, elevation: 5 }}>
+        <View style={{ position: 'absolute', bottom: 20, left: 16, right: 16, backgroundColor: '#333333', padding: 16, borderRadius: 0, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.25, shadowRadius: 3.84, elevation: 5 }}>
           <Text style={{ color: 'white', flex: 1, marginRight: 8 }}>{formError}</Text>
           <TouchableOpacity onPress={() => setFormError('')}>
             <Text style={{ color: '#fff', fontWeight: 'bold' }}>✕</Text>
@@ -475,7 +475,7 @@ export function ProductFormScreen({ route, navigation }: Props) {
               </TouchableOpacity>
             </View>
             <View style={{ position: 'absolute', bottom: 50, width: '100%', alignItems: 'center' }}>
-              <Text style={{ color: 'white', backgroundColor: 'rgba(0,0,0,0.5)', padding: 12, borderRadius: 8 }}>
+              <Text style={{ color: 'white', backgroundColor: 'rgba(0,0,0,0.5)', padding: 12, borderRadius: 0 }}>
                 {t('messages.info.pointCamera', 'Point camera at barcode')}
               </Text>
             </View>

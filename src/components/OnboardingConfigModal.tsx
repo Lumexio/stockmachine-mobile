@@ -44,7 +44,7 @@ export function OnboardingConfigModal() {
   return (
     <Modal visible={visible} transparent animationType="fade">
       <View style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.5)', justifyContent: 'center', padding: 20 }}>
-        <View style={{ backgroundColor: colors.card, borderRadius: 16, padding: 20 }}>
+        <View style={{ backgroundColor: colors.card, borderRadius: 0, padding: 20 }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 16 }}>
             <MaterialCommunityIcons name="cloud-sync" size={24} color="#E53935" style={{ marginRight: 8 }} />
             <Text style={{ fontSize: 20, fontWeight: 'bold', color: colors.text }}>Data Sync Configuration</Text>
@@ -55,7 +55,7 @@ export function OnboardingConfigModal() {
           </Text>
 
           <TouchableOpacity
-            style={{ borderWidth: 1, borderColor: colors.border, borderRadius: 12, padding: 16, marginBottom: 12 }}
+            style={{ borderWidth: 1, borderColor: colors.border, borderRadius: 0, padding: 16, marginBottom: 12 }}
             onPress={() => selectStorage('server')}
           >
             <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 8 }}>
@@ -68,7 +68,7 @@ export function OnboardingConfigModal() {
           </TouchableOpacity>
 
           <TouchableOpacity
-            style={{ borderWidth: 2, borderColor: '#E53935', borderRadius: 12, padding: 16 }}
+            style={{ borderWidth: 2, borderColor: '#E53935', borderRadius: 0, padding: 16 }}
             onPress={() => selectStorage('gdrive')}
           >
             <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 8 }}>

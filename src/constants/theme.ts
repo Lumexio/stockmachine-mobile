@@ -1,26 +1,27 @@
+// Same palette family as the web and desktop apps; secondary text reads at 4.5:1 or more in every scheme.
 export const Colors = {
-  primary: '#F44336',
+  primary: '#C62828',
   primaryLight: '#EF5350',
   primaryDark: '#B71C1C',
 
   'default-light': {
-    background: '#FAFAF8',
+    background: '#FBF6EA',
     surface: '#FFFFFF',
     card: '#FFFFFF',
     text: '#1C1917',
-    textSecondary: '#9E9E9E',
-    border: '#E7E5E4',
-    icon: '#9E9E9E',
+    textSecondary: '#5F5A52',
+    border: '#CFC8B8',
+    icon: '#5F5A52',
     statusBar: 'dark' as const,
   },
   'default-dark': {
-    background: '#0F172A',
-    surface: '#1E293B',
-    card: '#1E293B',
-    text: '#F1F5F9',
-    textSecondary: '#616161',
-    border: '#334155',
-    icon: '#616161',
+    background: '#16181D',
+    surface: '#1E2128',
+    card: '#1E2128',
+    text: '#E8E9ED',
+    textSecondary: '#A6ABB5',
+    border: '#3A3E47',
+    icon: '#A6ABB5',
     statusBar: 'light' as const,
   },
   'electron-neon-light': {
@@ -38,19 +39,19 @@ export const Colors = {
     surface: '#131B2E',
     card: '#131B2E',
     text: '#E0F7FA',
-    textSecondary: '#7B2CBF',
+    textSecondary: '#B98CF0',
     border: '#1E2D4A',
-    icon: '#7B2CBF',
+    icon: '#B98CF0',
     statusBar: 'light' as const,
   },
   'tokyo-day': {
     background: '#E1E2E7',
     surface: '#F2F3F7',
     card: '#F2F3F7',
-    text: '#3760BF',
-    textSecondary: '#89DDF3',
+    text: '#2E4C99',
+    textSecondary: '#2E6F8E',
     border: '#C4C5CB',
-    icon: '#89DDF3',
+    icon: '#2E6F8E',
     statusBar: 'dark' as const,
   },
   'tokyo-night': {
@@ -58,9 +59,9 @@ export const Colors = {
     surface: '#24283B',
     card: '#24283B',
     text: '#C0CAF5',
-    textSecondary: '#565F89',
+    textSecondary: '#9AA5CE',
     border: '#383E5A',
-    icon: '#565F89',
+    icon: '#9AA5CE',
     statusBar: 'light' as const,
   },
   'newspaper-light': {
@@ -103,11 +104,12 @@ export const FontSize = {
   xxl: 28,
 } as const;
 
+// Square corners, like the web and desktop apps; `full` stays for circles (camera buttons, dots).
 export const BorderRadius = {
-  sm: 4,
-  md: 8,
-  lg: 12,
-  xl: 20,
+  sm: 0,
+  md: 0,
+  lg: 0,
+  xl: 0,
   full: 9999,
 } as const;
 

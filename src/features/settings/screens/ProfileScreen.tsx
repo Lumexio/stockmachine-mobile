@@ -239,7 +239,7 @@ export function ProfileScreen() {
                      backgroundColor: colors.surface,
                      color: colors.text,
                      padding: 8,
-                     borderRadius: 8,
+                     borderRadius: 0,
                      borderWidth: 1,
                      borderColor: colors.border,
                    }}
