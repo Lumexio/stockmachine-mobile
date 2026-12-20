@@ -69,7 +69,7 @@ export function ShelfFormScreen({ route, navigation }: Props) {
   return (
     <ScrollView className="flex-1" style={{ backgroundColor: colors.background }}>
         {!!formError && (
-          <View style={{ backgroundColor: `${Colors.primary}20`, padding: 12, borderRadius: 8, marginBottom: 16, marginTop: 16, marginHorizontal: 16 }}>
+          <View style={{ backgroundColor: `${Colors.primary}20`, padding: 12, borderRadius: 0, marginBottom: 16, marginTop: 16, marginHorizontal: 16 }}>
             <Text style={{ color: Colors.primary, fontSize: 14 }}>{formError}</Text>
           </View>
         )}

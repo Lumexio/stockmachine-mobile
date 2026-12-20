@@ -46,9 +46,10 @@ interface ThemeState {
 }
 
 export const useThemeStore = create<ThemeState>((set, get) => ({
-  scheme: 'default-light',
-  colors: Colors['default-light'],
-  isDarkActive: false,
+  // New users open on dark, easier on the eyes over long sessions; a saved choice persists.
+  scheme: 'default-dark',
+  colors: Colors['default-dark'],
+  isDarkActive: true,
 
   setScheme: (scheme) => {
     AsyncStorage.setItem(THEME_KEY, scheme).catch(() => null);

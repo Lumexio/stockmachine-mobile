@@ -62,7 +62,7 @@ export function LocationPicker() {
 
   return (
     <>
-      <TouchableOpacity onPress={() => setModalVisible(true)} style={{ flexDirection: 'row', alignItems: 'center', marginRight: 12, backgroundColor: `${Colors.primary}1A`, paddingHorizontal: 12, paddingVertical: 6, borderRadius: 99 }}>
+      <TouchableOpacity onPress={() => setModalVisible(true)} style={{ flexDirection: 'row', alignItems: 'center', marginRight: 12, backgroundColor: `${Colors.primary}1A`, paddingHorizontal: 12, paddingVertical: 6, borderRadius: 0 }}>
         <MaterialCommunityIcons name="map-marker" size={18} color={Colors.primary} />
         <Text style={{ color: Colors.primary, fontWeight: '700', marginLeft: 6, marginRight: 4, maxWidth: 100 }} numberOfLines={1}>
           {currentLoc?.name || 'Location'}
@@ -72,7 +72,7 @@ export function LocationPicker() {
 
       <Modal visible={modalVisible} transparent animationType="fade" onRequestClose={() => { setModalVisible(false); setCreateMode(false); setLocationError(''); }}>
         <TouchableOpacity style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.5)', justifyContent: 'center', alignItems: 'center' }} activeOpacity={1} onPressOut={() => { setModalVisible(false); setCreateMode(false); setLocationError(''); }}>
-          <View style={{ width: '85%', backgroundColor: colors.card, borderRadius: 24, padding: 24, shadowColor: '#000', shadowOffset: { width: 0, height: 10 }, shadowOpacity: 0.15, shadowRadius: 20, elevation: 10 }} onStartShouldSetResponder={() => true}>
+          <View style={{ width: '85%', backgroundColor: colors.card, borderRadius: 0, padding: 24, shadowColor: '#000', shadowOffset: { width: 0, height: 10 }, shadowOpacity: 0.15, shadowRadius: 20, elevation: 10 }} onStartShouldSetResponder={() => true}>
             {!createMode ? (
               <>
                 <Text style={{ color: colors.text, fontSize: 20, fontWeight: 'bold', marginBottom: 16 }}>Select Location</Text>
@@ -94,7 +94,7 @@ export function LocationPicker() {
                     <Text style={{ color: loc.id === currentLocationId ? Colors.primary : colors.text, fontSize: 16, flex: 1, fontWeight: loc.id === currentLocationId ? 'bold' : '500' }}>{loc.name}</Text>
                   </TouchableOpacity>
                 ))}
-                <TouchableOpacity onPress={() => setCreateMode(true)} style={{ paddingVertical: 14, flexDirection: 'row', alignItems: 'center', marginTop: 12, backgroundColor: `${Colors.primary}15`, borderRadius: 12, paddingHorizontal: 12 }}>
+                <TouchableOpacity onPress={() => setCreateMode(true)} style={{ paddingVertical: 14, flexDirection: 'row', alignItems: 'center', marginTop: 12, backgroundColor: `${Colors.primary}15`, borderRadius: 0, paddingHorizontal: 12 }}>
                   <MaterialCommunityIcons name="plus-circle" size={22} color={Colors.primary} />
                   <Text style={{ color: Colors.primary, fontSize: 16, marginLeft: 12, fontWeight: 'bold' }}>Create New Location</Text>
                 </TouchableOpacity>
@@ -103,12 +103,12 @@ export function LocationPicker() {
               <>
                 <Text style={{ color: colors.text, fontSize: 18, fontWeight: 'bold', marginBottom: 16 }}>New Location</Text>
                 {!!locationError && (
-                  <View style={{ backgroundColor: `${Colors.primary}20`, padding: 12, borderRadius: 8, marginBottom: 16 }}>
+                  <View style={{ backgroundColor: `${Colors.primary}20`, padding: 12, borderRadius: 0, marginBottom: 16 }}>
                     <Text style={{ color: Colors.primary, fontSize: 14 }}>{locationError}</Text>
                   </View>
                 )}
                 <TextInput
-                  style={{ backgroundColor: colors.background, color: colors.text, borderColor: colors.border, borderWidth: 1, borderRadius: 8, padding: 12, marginBottom: 16 }}
+                  style={{ backgroundColor: colors.background, color: colors.text, borderColor: colors.border, borderWidth: 1, borderRadius: 0, padding: 12, marginBottom: 16 }}
                   placeholder="Location Name"
                   placeholderTextColor={colors.textSecondary}
                   value={newLocationName}
@@ -119,7 +119,7 @@ export function LocationPicker() {
                   <TouchableOpacity onPress={() => setCreateMode(false)} style={{ padding: 12 }}>
                     <Text style={{ color: colors.textSecondary }}>Cancel</Text>
                   </TouchableOpacity>
-                  <TouchableOpacity onPress={handleCreate} disabled={creating} style={{ padding: 12, backgroundColor: Colors.primary, borderRadius: 8, flexDirection: 'row', alignItems: 'center' }}>
+                  <TouchableOpacity onPress={handleCreate} disabled={creating} style={{ padding: 12, backgroundColor: Colors.primary, borderRadius: 0, flexDirection: 'row', alignItems: 'center' }}>
                     {creating ? <ActivityIndicator size="small" color="#FFF" /> : <Text style={{ color: '#FFF', fontWeight: 'bold' }}>Create</Text>}
                   </TouchableOpacity>
                 </View>
