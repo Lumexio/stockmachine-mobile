@@ -24,16 +24,16 @@ with 400**, and it wraps every response as `{ data: ... }`.
 
 | ID | Severity | Title | File | Fix risk | Status |
 | --- | --- | --- | --- | --- | --- |
-| F-001 | critical | `master` does not compile: merge conflict markers and broken JSX | `src/i18n/locales/en.ts:310`, `src/features/products/screens/ProductFormScreen.tsx:470` | needs-decision | open |
-| F-002 | critical | Product and category creates and edits are rejected and silently dropped | `src/store/sync-store.ts:134`, `:144`, `:166` | safe | open |
-| F-003 | high | Sync throws away queued work on any server error, including 502 during a deploy | `src/store/sync-store.ts:159-167` | safe | open |
-| F-004 | high | Logout keeps the sync queue and cached inventory for the next account | `src/store/auth-store.ts:190-207` | needs-decision | open |
-| F-005 | medium | Movements on an item created offline are sent with the local id and lost | `src/store/sync-store.ts:106`, `:112` | safe | open |
-| F-006 | medium | "Global (All Locations)" makes every request fail | `src/api/axios-client.ts:29` | safe | open |
-| F-007 | medium | When the session expires the app stays "logged in" with every request failing | `src/api/axios-client.ts:36-48`, `:71-74` | needs-decision | open |
-| F-008 | medium | Queued stock movements replay against whichever location is current | `src/features/products/store/products-store.ts:223` | safe | open |
-| F-009 | medium | Joining an organisation leaves the user without locations | `src/store/auth-store.ts:123-148` | safe | open |
-| F-010 | low | Minimum stock 0 is saved as 10; decimal quantities are truncated | `src/features/products/screens/ProductFormScreen.tsx:163`, `:166` | safe | open |
+| F-001 | critical | `master` does not compile: merge conflict markers and broken JSX | `src/i18n/locales/en.ts:310`, `src/features/products/screens/ProductFormScreen.tsx:470` | needs-decision | fixed |
+| F-002 | critical | Product and category creates and edits are rejected and silently dropped | `src/store/sync-store.ts:134`, `:144`, `:166` | safe | fixed (code or test cites it) |
+| F-003 | high | Sync throws away queued work on any server error, including 502 during a deploy | `src/store/sync-store.ts:159-167` | safe | fixed (code or test cites it) |
+| F-004 | high | Logout keeps the sync queue and cached inventory for the next account | `src/store/auth-store.ts:190-207` | needs-decision | fixed (code or test cites it) |
+| F-005 | medium | Movements on an item created offline are sent with the local id and lost | `src/store/sync-store.ts:106`, `:112` | safe | fixed (code or test cites it) |
+| F-006 | medium | "Global (All Locations)" makes every request fail | `src/api/axios-client.ts:29` | safe | fixed (code or test cites it) |
+| F-007 | medium | When the session expires the app stays "logged in" with every request failing | `src/api/axios-client.ts:36-48`, `:71-74` | needs-decision | fixed (code or test cites it) |
+| F-008 | medium | Queued stock movements replay against whichever location is current | `src/features/products/store/products-store.ts:223` | safe | fixed (code or test cites it) |
+| F-009 | medium | Joining an organisation leaves the user without locations | `src/store/auth-store.ts:123-148` | safe | fixed (code or test cites it) |
+| F-010 | low | Minimum stock 0 is saved as 10; decimal quantities are truncated | `src/features/products/screens/ProductFormScreen.tsx:163`, `:166` | safe | fixed (code or test cites it) |
 
 Counts: 2 critical, 2 high, 5 medium, 1 low. 7 are `safe`, 3 need a decision.
 
@@ -219,3 +219,18 @@ Counts: 2 critical, 2 high, 5 medium, 1 low. 7 are `safe`, 3 need a decision.
 - Suppliers, shelves and racks stores probably share the payload problem in F-002; only products and categories were read in full.
 - Queued operations are not visible to the user, and failures are never surfaced (partly covered by F-002).
 - Not checked: how Hermes parses the server's zone-less timestamps, small screens, missing keys per locale.
+
+
+---
+
+# Re-audit 2026-12-20
+
+Branch `audit/2026-12-20`. Read-only. The status column above was re-checked;
+"cites it" means a fix or test in the code names the finding, not that it was
+re-exercised. No P0 was found in this client; the backend P0 fixes need no
+client change (an ended session already gets a 401 on refresh, which logs out).
+
+| ID | P | Title | Location | Status |
+| --- | --- | --- | --- | --- |
+| R-001 | P2 | `auth-store` and `auth-api` fall back to `http://localhost:3000` while `axios-client` falls back to production; the iOS workflow sets no `EXPO_PUBLIC_API_URL`, so an iOS build signs in against localhost | `src/store/auth-store.ts:8`, `src/features/auth/api/auth-api.ts:2`, `.github/workflows/release-ios.yml` | open |
+| R-002 | P2 | `REQUEST_INSTALL_PACKAGES` is declared for the GitHub APK updater; Google Play rejects apps that use it this way | `app.json`, `src/utils/github-updater.ts:29` | open (matters only for a Play release) |
