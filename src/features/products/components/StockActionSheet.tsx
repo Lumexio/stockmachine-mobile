@@ -1,15 +1,6 @@
 import React, { useState } from 'react';
-import {
-  Modal,
-  View,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  TouchableWithoutFeedback,
-  KeyboardAvoidingView,
-  Platform,
-  ActivityIndicator,
-} from 'react-native';
+import { Modal, View, TouchableOpacity, TouchableWithoutFeedback, KeyboardAvoidingView, Platform, ActivityIndicator } from 'react-native';
+import { Text, TextInput } from '@/components/AppText';
 import { useTranslation } from 'react-i18next';
 
 export type StockAction = 'entry' | 'withdrawal';

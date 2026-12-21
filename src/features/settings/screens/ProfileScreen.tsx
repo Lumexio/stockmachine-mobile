@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { View, Text, TouchableOpacity, ScrollView, Alert, TextInput, Image, Modal, ActivityIndicator, Linking } from 'react-native';
+import { View, TouchableOpacity, ScrollView, Alert, Image, Modal, ActivityIndicator, Linking } from 'react-native';
+import { Text, TextInput } from '@/components/AppText';
 import { useTranslation } from 'react-i18next';
 import { Picker } from '@react-native-picker/picker';
 import { MaterialCommunityIcons } from '@expo/vector-icons';

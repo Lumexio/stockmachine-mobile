@@ -1,11 +1,6 @@
 import React, { useCallback, useEffect } from 'react';
-import {
-  View,
-  Text,
-  ScrollView,
-  ActivityIndicator,
-  RefreshControl,
-} from 'react-native';
+import { View, ScrollView, ActivityIndicator, RefreshControl } from 'react-native';
+import { Text } from '@/components/AppText';
 import { useTranslation } from 'react-i18next';
 import { useDashboardStore } from '../store/dashboard-store';
 import { KpiCard } from '../components/KpiCard';

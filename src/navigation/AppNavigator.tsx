@@ -1,12 +1,13 @@
 import React from 'react';
-import { View, Text, TouchableOpacity } from 'react-native';
+import { View, TouchableOpacity } from 'react-native';
+import { Text } from '@/components/AppText';
 import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { NAV_KEYS } from '@constants/nav-keys';
 import { useThemeStore } from '@store/theme-store';
-import { Colors } from '@constants/theme';
+import { Colors, Fonts } from '@constants/theme';
 
 // ── Feature screens & navigators ─────────────────────────────────────────────
 import { LoginScreen, RegisterScreen, WelcomeScreen } from '@features/auth';
@@ -171,11 +172,12 @@ export function AppNavigator({ isAuthenticated, isOffline }: AppNavigatorProps) 
           border: colors.border,
           notification: Colors.primary,
         },
+        // As on the web: Plex Sans for labels, Plex Mono for header titles.
         fonts: {
-          regular: { fontFamily: 'System', fontWeight: '400' },
-          medium: { fontFamily: 'System', fontWeight: '500' },
-          bold: { fontFamily: 'System', fontWeight: '700' },
-          heavy: { fontFamily: 'System', fontWeight: '800' },
+          regular: { fontFamily: Fonts.sans, fontWeight: '400' },
+          medium: { fontFamily: Fonts.sans, fontWeight: '500' },
+          bold: { fontFamily: Fonts.mono, fontWeight: '600' },
+          heavy: { fontFamily: Fonts.mono, fontWeight: '700' },
         },
       }}
     >

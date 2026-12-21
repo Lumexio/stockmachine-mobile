@@ -1,4 +1,5 @@
 import React from 'react';
+import { StyleSheet } from 'react-native';
 import { render, screen } from '@testing-library/react-native';
 import '../../../i18n';
 import { Colors } from '@constants/theme';
@@ -25,11 +26,11 @@ describe('HistoryItem', () => {
     await render(<HistoryItem record={record} />);
 
     const label = screen.getByText('Withdrawal');
-    expect(label.props.style).toEqual(expect.objectContaining({ color: Colors['default-dark'].error }));
+    expect(StyleSheet.flatten(label.props.style).color).toBe(Colors['default-dark'].error);
     expect(screen.getByText(/Product #7/)).toBeTruthy();
 
     useThemeStore.getState().setScheme('default-light');
     await render(<HistoryItem record={record} />);
-    expect(screen.getByText('Withdrawal').props.style).toEqual(expect.objectContaining({ color: Colors['default-light'].error }));
+    expect(StyleSheet.flatten(screen.getByText('Withdrawal').props.style).color).toBe(Colors['default-light'].error);
   });
 });
