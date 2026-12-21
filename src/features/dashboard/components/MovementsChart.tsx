@@ -33,14 +33,12 @@ export function MovementsChart({ data, label }: MovementsChartProps) {
               <Bar
                 points={points.entries}
                 chartBounds={chartBounds}
-                color="#E53935"
-                roundedCorners={{ topLeft: 4, topRight: 4 }}
+                color={colors.success}
               />
               <Bar
                 points={points.withdrawals}
                 chartBounds={chartBounds}
-                color="#90A4AE"
-                roundedCorners={{ topLeft: 4, topRight: 4 }}
+                color={colors.error}
               />
             </>
           )}

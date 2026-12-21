@@ -1,4 +1,5 @@
-// Same palette family as the web and desktop apps; secondary text reads at 4.5:1 or more in every scheme.
+// Same palette family as the web and desktop apps; secondary text and the status colours (success, warning,
+// error, info: the web app's values) read at 4.5:1 or more on cards in every scheme.
 export const Colors = {
   primary: '#C62828',
   primaryLight: '#EF5350',
@@ -12,6 +13,10 @@ export const Colors = {
     textSecondary: '#5F5A52',
     border: '#CFC8B8',
     icon: '#5F5A52',
+    success: '#2E7D32',
+    warning: '#B45309',
+    error: '#B71C1C',
+    info: '#1565C0',
     statusBar: 'dark' as const,
   },
   'default-dark': {
@@ -22,6 +27,10 @@ export const Colors = {
     textSecondary: '#A6ABB5',
     border: '#3A3E47',
     icon: '#A6ABB5',
+    success: '#4CAF50',
+    warning: '#F5A524',
+    error: '#FF7A7A',
+    info: '#64B5F6',
     statusBar: 'light' as const,
   },
   'electron-neon-light': {
@@ -32,6 +41,10 @@ export const Colors = {
     textSecondary: '#0077B6',
     border: '#B2EBF2',
     icon: '#0077B6',
+    success: '#2E7D32',
+    warning: '#B45309',
+    error: '#B71C1C',
+    info: '#1565C0',
     statusBar: 'dark' as const,
   },
   'electron-neon-dark': {
@@ -42,6 +55,10 @@ export const Colors = {
     textSecondary: '#B98CF0',
     border: '#1E2D4A',
     icon: '#B98CF0',
+    success: '#4CAF50',
+    warning: '#F5A524',
+    error: '#FF7A7A',
+    info: '#64B5F6',
     statusBar: 'light' as const,
   },
   'tokyo-day': {
@@ -52,6 +69,10 @@ export const Colors = {
     textSecondary: '#2E6F8E',
     border: '#C4C5CB',
     icon: '#2E6F8E',
+    success: '#2E7D32',
+    warning: '#B45309',
+    error: '#B71C1C',
+    info: '#1565C0',
     statusBar: 'dark' as const,
   },
   'tokyo-night': {
@@ -62,6 +83,10 @@ export const Colors = {
     textSecondary: '#9AA5CE',
     border: '#383E5A',
     icon: '#9AA5CE',
+    success: '#4CAF50',
+    warning: '#F5A524',
+    error: '#FF7A7A',
+    info: '#64B5F6',
     statusBar: 'light' as const,
   },
   'newspaper-light': {
@@ -72,6 +97,10 @@ export const Colors = {
     textSecondary: '#555555',
     border: '#CCCCCC',
     icon: '#555555',
+    success: '#2E7D32',
+    warning: '#B45309',
+    error: '#B71C1C',
+    info: '#1565C0',
     statusBar: 'dark' as const,
   },
   'newspaper-dark': {
@@ -82,6 +111,10 @@ export const Colors = {
     textSecondary: '#AAAAAA',
     border: '#333333',
     icon: '#AAAAAA',
+    success: '#4CAF50',
+    warning: '#F5A524',
+    error: '#FF7A7A',
+    info: '#64B5F6',
     statusBar: 'light' as const,
   },
 } as const;

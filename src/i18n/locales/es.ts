@@ -74,7 +74,9 @@ const es: Translations = {
       "submit": "Actualizar contraseña",
       "success": "Contraseña actualizada correctamente",
       "wrongCurrent": "La contraseña actual es incorrecta"
-    }
+    },
+    "profile": "Perfil",
+    "stayOffline": "Cancelar / seguir sin conexión"
   },
   "actions": {
     "create": "Crear",
@@ -128,7 +130,12 @@ const es: Translations = {
     "noData": "No se encontraron datos",
     "quantity": "Cantidad",
     "notes": "Notas",
-    "optional": "opcional"
+    "optional": "opcional",
+    "error": "Error",
+    "success": "Listo",
+    "menu": "Menú",
+    "history": "Historial",
+    "settings": "Ajustes"
   },
   "dashboard": {
     "title": "Panel",
@@ -263,7 +270,10 @@ const es: Translations = {
         "email": "Email",
         "phone": "Phone",
         "address": "Address"
-      }
+      },
+      "email": "Correo electrónico",
+      "password": "Contraseña",
+      "name": "Nombre completo"
     },
     "placeholders": {
       "name": "Ingresa el nombre",
@@ -278,7 +288,8 @@ const es: Translations = {
       "email": "Enter email",
       "phone": "Enter phone",
       "address": "Enter address",
-      "barcode": "Escanear o ingresar código de barras"
+      "barcode": "Escanear o ingresar código de barras",
+      "supplier": "Selecciona un proveedor"
     },
     "validation": {
       "required": "Este campo es obligatorio"
@@ -299,6 +310,21 @@ const es: Translations = {
       "category": "Categorías",
       "rack": "Estantes",
       "shelf": "Repisas"
+    },
+    "operations": {
+      "entry": "Entrada",
+      "withdrawal": "Salida",
+      "create": "Creado",
+      "update": "Actualizado",
+      "delete": "Eliminado"
+    },
+    "entities": {
+      "product": "Producto",
+      "category": "Categoría",
+      "shelf": "Repisa",
+      "rack": "Estante",
+      "supplier": "Proveedor",
+      "status": "Estado"
     }
   },
   "settings": {
@@ -326,7 +352,13 @@ const es: Translations = {
     "snapshotExported": "Exportado",
     "snapshotTooLarge": "Respaldo muy grande",
     "snapshotImported": "Importado",
-    "colorSchemes": "Esquemas de Color"
+    "colorSchemes": "Esquemas de Color",
+    "updates": "Actualizaciones",
+    "darkMode": "Modo oscuro",
+    "lightSchemes": "Esquemas claros",
+    "darkSchemes": "Esquemas oscuros",
+    "storage": "Almacenamiento",
+    "checkUpdates": "Buscar actualizaciones"
   },
   "welcome": {
     "title": "Bienvenido a STOCKMACHINE",
@@ -347,7 +379,11 @@ const es: Translations = {
   },
   "billing": {
     "planOnWeb": "Plan {{plan}} · Administra tu plan y pagos en la web",
-    "opensBrowser": "Abre la app web de StockMachine en tu navegador"
+    "opensBrowser": "Abre la app web de StockMachine en tu navegador",
+    "upgraded": "Tu suscripción se actualizó.",
+    "checkoutFailed": "Error en el pago",
+    "checkoutError": "Algo salió mal durante el pago.",
+    "badResponse": "El servidor envió una respuesta inesperada."
   },
   "team": {
     "invite": "Invitar a un miembro"
@@ -355,6 +391,79 @@ const es: Translations = {
   "support": {
     "badge": "Supporter",
     "buyCoffee": "Invítale un café al desarrollador"
+  },
+  "location": {
+    "label": "Ubicación",
+    "global": "Global",
+    "allLocations": "Global (todas las ubicaciones)",
+    "select": "Selecciona una ubicación",
+    "createNew": "Crear nueva ubicación",
+    "new": "Nueva ubicación",
+    "name": "Nombre de la ubicación",
+    "offlineLimit": "Sin conexión solo puedes tener 1 ubicación.",
+    "createFailed": "No se pudo crear la ubicación."
+  },
+  "onboarding": {
+    "title": "Sincronización de datos",
+    "intro": "En el plan gratuito, elige dónde se sincroniza tu catálogo entre dispositivos:",
+    "serverBody": "Se guarda en nuestros servidores. Se aplican los límites del plan gratuito.",
+    "driveBody": "Sincroniza con tu propio Drive.",
+    "driveUnlimited": "Capacidad ilimitada.",
+    "recommended": "(Recomendado)",
+    "driveOnWeb": "La sincronización con Google Drive se configura en la app web (stockmachine.online). Inicia sesión allí para autorizarla y sincronizar."
+  },
+  "invite": {
+    "haveCode": "¿Tienes un código de invitación?",
+    "acceptTitle": "Aceptar invitación",
+    "enterCode": "Introduce tu código de 6 caracteres.",
+    "code": "Código de invitación",
+    "verify": "Verificar",
+    "invitedTo": "¡Invitación a {{org}}!",
+    "invalid": "Código de invitación no válido",
+    "title": "Invitar a un miembro del equipo",
+    "body": "Le enviaremos un código de 6 caracteres por correo.",
+    "role": "Rol",
+    "member": "Miembro (acceso estándar)",
+    "admin": "Administrador (puede invitar)",
+    "send": "Enviar invitación",
+    "sent": "Invitación enviada.",
+    "sendFailed": "No se pudo enviar la invitación."
+  },
+  "offlineData": {
+    "title": "Datos sin conexión sin guardar",
+    "loginBody": "Al iniciar sesión se reemplazan los datos guardados sin conexión. ¿Exportar primero una copia JSON?",
+    "registerBody": "Al registrarte se reemplazan los datos guardados sin conexión. ¿Exportar primero una copia JSON?",
+    "export": "Exportar copia (.json)",
+    "exporting": "Exportando…",
+    "discardLogin": "Descartar e iniciar sesión",
+    "discardRegister": "Descartar y registrarse",
+    "exported": "Copia guardada en {{path}}"
+  },
+  "profile": {
+    "offlineTitle": "Estás sin conexión",
+    "offlineBody": "Inicia sesión o crea una cuenta para sincronizar tu inventario, gestionar tu equipo y usar las funciones de pago.",
+    "saving": "Guardando…",
+    "save": "Guardar cambios del perfil",
+    "updatedLocal": "Perfil actualizado en este dispositivo.",
+    "updated": "Perfil actualizado.",
+    "updateFailed": "No se pudo actualizar el perfil.",
+    "eraseTitle": "Borrar datos locales",
+    "eraseBody": "¿Borrar todos los datos guardados en este dispositivo? No se puede deshacer.",
+    "eraseConfirm": "Borrar"
+  },
+  "products": {
+    "limitTitle": "Límite del plan alcanzado",
+    "limitBody": "Alcanzaste el límite de productos de tu plan. Mejora tu plan para añadir más."
+  },
+  "updates": {
+    "notice": "Aviso",
+    "androidOnly": "Las actualizaciones en la app solo están disponibles en Android.",
+    "availableTitle": "Actualización disponible",
+    "availableBody": "La versión {{version}} está disponible. ¿Descargarla e instalarla?",
+    "download": "Descargar",
+    "upToDateTitle": "Al día",
+    "upToDateBody": "Tienes la versión más reciente.",
+    "failed": "No se pudo buscar actualizaciones."
   }
 };
 

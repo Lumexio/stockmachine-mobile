@@ -13,7 +13,6 @@ import { useThemeStore } from '@store/theme-store';
 import { useAuthStore } from '@store/auth-store';
 import { useProductsStore } from '../store/products-store';
 import { NAV_KEYS } from '@constants/nav-keys';
-import { Colors } from '@constants/theme';
 import type { ProductsStackParamList } from '../types';
 
 type Props = NativeStackScreenProps<
@@ -33,7 +32,7 @@ export function ProductListScreen({ navigation, route }: Props) {
 
   useEffect(() => {
     if (filterMode === 'low_stock') {
-      navigation.setOptions({ title: t('dashboard.lowStock', 'Low Stock') });
+      navigation.setOptions({ title: t('dashboard.lowStock') });
     }
   }, [navigation, filterMode, t]);
 
@@ -72,7 +71,7 @@ export function ProductListScreen({ navigation, route }: Props) {
           testID="search-input"
         />
         {error ? (
-          <Text className="mt-2 text-sm" style={{ color: Colors.primary }} testID="products-error">
+          <Text className="mt-2 text-sm" style={{ color: colors.error }} testID="products-error">
             {error}
           </Text>
         ) : null}
@@ -87,7 +86,7 @@ export function ProductListScreen({ navigation, route }: Props) {
         contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 80 }}
         ListEmptyComponent={
           !loading ? (
-            <Text className="text-center text-gray-400 mt-12">
+            <Text className="text-center text-theme-textSecondary mt-12">
               {t('common.noData')}
             </Text>
           ) : null
@@ -114,16 +113,16 @@ export function ProductListScreen({ navigation, route }: Props) {
       <TouchableOpacity
         onPress={() => {
           if (!currentLocationId) {
-            import('react-native').then(rn => rn.Alert.alert('Error', t('messages.error.noLocation') || 'Please create or select a location first.'));
+            import('react-native').then(rn => rn.Alert.alert(t('common.error'), t('messages.error.noLocation') || 'Please create or select a location first.'));
             return;
           }
           if (itemsLimitReached) {
-            import('react-native').then(rn => rn.Alert.alert('Plan Limit Reached', 'You have reached the maximum number of products for your current plan. Please upgrade to add more.'));
+            import('react-native').then(rn => rn.Alert.alert(t('products.limitTitle'), t('products.limitBody')));
             return;
           }
           navigation.navigate(NAV_KEYS.PRODUCT_FORM, {})
         }}
-        className={`absolute bottom-6 right-6 w-14 h-14 rounded-full items-center justify-center shadow-lg ${itemsLimitReached ? 'bg-gray-400' : 'bg-red-600'}`}
+        className={`absolute bottom-6 right-6 w-14 h-14 rounded-full items-center justify-center shadow-lg ${itemsLimitReached ? 'bg-gray-400' : 'bg-primary'}`}
         testID="add-product-button"
       >
         <Text

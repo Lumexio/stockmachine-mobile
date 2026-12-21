@@ -22,6 +22,7 @@ import { useAuthStore } from '@store/auth-store';
 
 import { HeaderRight } from '../components/HeaderRight';
 import { OnboardingConfigModal } from '../components/OnboardingConfigModal';
+import { useTranslation } from 'react-i18next';
 
 // ── Auth navigator ────────────────────────────────────────────────────────────
 export type AuthStackParamList = {
@@ -58,12 +59,13 @@ export type MainTabsParamList = {
 const MainTabs = createBottomTabNavigator<MainTabsParamList>();
 
 function MainNavigator() {
+  const { t } = useTranslation();
   const colors = useThemeStore((s) => s.colors);
 
   return (
     <MainTabs.Navigator
       screenOptions={{
-        tabBarActiveTintColor: Colors.primary,
+        tabBarActiveTintColor: colors.error, // the readable red in every scheme
         tabBarInactiveTintColor: colors.textSecondary,
         tabBarStyle: { backgroundColor: colors.card },
         headerStyle: { backgroundColor: colors.card },
@@ -75,6 +77,7 @@ function MainNavigator() {
         name={NAV_KEYS.DASHBOARD}
         component={DashboardScreen}
         options={{
+          title: t('navigation.dashboard'),
           tabBarIcon: ({ color, size }) => <MaterialCommunityIcons name="view-dashboard" size={size} color={color} />,
         }}
       />
@@ -82,7 +85,7 @@ function MainNavigator() {
         name={NAV_KEYS.PRODUCTS_STACK}
         component={ProductsNavigator}
         options={{
-          title: 'Products',
+          title: t('navigation.products'),
           headerShown: false,
           tabBarIcon: ({ color, size }) => <MaterialCommunityIcons name="package-variant" size={size} color={color} />,
         }}
@@ -91,7 +94,7 @@ function MainNavigator() {
         name={NAV_KEYS.CATEGORIES_STACK}
         component={CategoriesNavigator}
         options={{
-          title: 'Categories',
+          title: t('navigation.categories'),
           headerShown: false,
           tabBarIcon: ({ color, size }) => <MaterialCommunityIcons name="shape" size={size} color={color} />,
         }}
@@ -100,7 +103,7 @@ function MainNavigator() {
         name={NAV_KEYS.SHELVES_STACK}
         component={ShelvesNavigator}
         options={{
-          title: 'Shelves',
+          title: t('navigation.shelves'),
           headerShown: false,
           tabBarIcon: ({ color, size }) => <MaterialCommunityIcons name="bookshelf" size={size} color={color} />,
         }}
@@ -109,7 +112,7 @@ function MainNavigator() {
         name={NAV_KEYS.RACKS_STACK}
         component={RacksNavigator}
         options={{
-          title: 'Racks',
+          title: t('navigation.racks'),
           headerShown: false,
           tabBarIcon: ({ color, size }) => <MaterialCommunityIcons name="server" size={size} color={color} />,
         }}
@@ -118,7 +121,7 @@ function MainNavigator() {
         name={NAV_KEYS.SUPPLIERS_STACK}
         component={SuppliersNavigator}
         options={{
-          title: 'Suppliers',
+          title: t('navigation.suppliers'),
           headerShown: false,
           tabBarIcon: ({ color, size }) => <MaterialCommunityIcons name="account-group" size={size} color={color} />,
         }}
@@ -127,7 +130,7 @@ function MainNavigator() {
         name={NAV_KEYS.MENU}
         component={MenuScreen}
         options={{
-          title: 'Menu',
+          title: t('common.menu'),
           tabBarIcon: ({ color, size }) => (
             <MaterialCommunityIcons name="menu" size={size} color={color} />
           ),
@@ -153,6 +156,7 @@ interface AppNavigatorProps {
 }
 
 export function AppNavigator({ isAuthenticated, isOffline }: AppNavigatorProps) {
+  const { t } = useTranslation();
   const colors = useThemeStore((s) => s.colors);
 
   return (
@@ -185,17 +189,17 @@ export function AppNavigator({ isAuthenticated, isOffline }: AppNavigatorProps) 
             <RootStack.Screen
               name={NAV_KEYS.HISTORY}
               component={HistoryScreen}
-              options={{ headerShown: true, title: 'History' }}
+              options={{ headerShown: true, title: t('navigation.history') }}
             />
             <RootStack.Screen
               name={NAV_KEYS.PROFILE}
               component={ProfileScreen}
-              options={{ headerShown: true, title: 'Profile' }}
+              options={{ headerShown: true, title: t('auth.profile') }}
             />
             <RootStack.Screen
               name={NAV_KEYS.SETTINGS}
               component={SettingsScreen}
-              options={{ headerShown: true, title: 'Settings' }}
+              options={{ headerShown: true, title: t('navigation.settings') }}
             />
           </RootStack.Group>
         ) : (

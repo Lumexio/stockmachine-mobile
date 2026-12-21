@@ -56,7 +56,7 @@ export function RackListScreen({ navigation }: Props) {
         contentContainerStyle={{ padding: 16, paddingBottom: 80 }}
         ListEmptyComponent={
           !loading ? (
-            <Text className="text-center text-gray-400 mt-12">
+            <Text className="text-center text-theme-textSecondary mt-12">
               {t('common.noData')}
             </Text>
           ) : null
@@ -68,7 +68,7 @@ export function RackListScreen({ navigation }: Props) {
                 {item.name}
               </Text>
               {item.shelve_name !== undefined && (
-                <Text className="text-sm text-gray-500 mt-1">
+                <Text className="text-sm text-theme-textSecondary mt-1">
                   {t('tables.racks.columns.shelve_name')}: {item.shelve_name}
                 </Text>
               )}
@@ -78,17 +78,17 @@ export function RackListScreen({ navigation }: Props) {
                 onPress={() =>
                   navigation.navigate(NAV_KEYS.RACK_FORM, { id: item.id })
                 }
-                className="px-3 py-1 border border-red-600 rounded-lg"
+                className="px-3 py-1 border border-theme-error rounded-lg"
               >
-                <Text className="text-red-600 text-sm">
+                <Text className="text-theme-error text-sm">
                   {t('actions.edit')}
                 </Text>
               </TouchableOpacity>
               <TouchableOpacity
                 onPress={() => handleDelete(item.id)}
-                className="px-3 py-1 bg-red-50 border border-red-200 rounded-lg"
+                className="px-3 py-1 bg-primary-tint border border-theme-error rounded-lg"
               >
-                <Text className="text-red-600 text-sm">
+                <Text className="text-theme-error text-sm">
                   {t('actions.delete')}
                 </Text>
               </TouchableOpacity>
@@ -100,12 +100,12 @@ export function RackListScreen({ navigation }: Props) {
       <TouchableOpacity
         onPress={() => {
           if (!currentLocationId) {
-            import('react-native').then(rn => rn.Alert.alert('Error', t('messages.error.noLocation') || 'Please create or select a location first.'));
+            import('react-native').then(rn => rn.Alert.alert(t('common.error'), t('messages.error.noLocation') || 'Please create or select a location first.'));
             return;
           }
           navigation.navigate(NAV_KEYS.RACK_FORM, {})
         }}
-        className="absolute bottom-6 right-6 bg-red-600 w-14 h-14 rounded-full items-center justify-center shadow-lg"
+        className="absolute bottom-6 right-6 bg-primary w-14 h-14 rounded-full items-center justify-center shadow-lg"
         testID="add-rack-button"
       >
         <Text

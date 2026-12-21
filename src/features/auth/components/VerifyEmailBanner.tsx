@@ -69,7 +69,7 @@ export function VerifyEmailBanner() {
         testID="verify-code"
       />
       {!!error && (
-        <Text className="text-sm mb-3" style={{ color: Colors.primary }} accessibilityRole="alert" accessibilityLiveRegion="polite" testID="verify-error">{error}</Text>
+        <Text className="text-sm mb-3" style={{ color: colors.error }} accessibilityRole="alert" accessibilityLiveRegion="polite" testID="verify-error">{error}</Text>
       )}
       {!!info && !error && (
         <Text className="text-sm mb-3" style={{ color: colors.textSecondary }} accessibilityLiveRegion="polite" testID="verify-info">{info}</Text>
@@ -92,7 +92,7 @@ export function VerifyEmailBanner() {
           )}
         </TouchableOpacity>
         <TouchableOpacity onPress={resend} disabled={loading} accessibilityRole="button" testID="verify-resend">
-          <Text className="text-sm" style={{ color: Colors.primary }}>{t('auth.verify.resend')}</Text>
+          <Text className="text-sm" style={{ color: colors.error }}>{t('auth.verify.resend')}</Text>
         </TouchableOpacity>
       </View>
     </View>

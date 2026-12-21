@@ -9,17 +9,18 @@ import {
   ScrollView,
 } from 'react-native';
 import { useTranslation } from 'react-i18next';
+import { useThemeStore } from '@store/theme-store';
 import { useHistoryStore } from '../store/history-store';
 import { useAuthStore } from '@store/auth-store';
 import { HistoryItem } from '../components/HistoryItem';
 import type { EntityType, OperationType } from '../api/history-api';
-import { Colors } from '@constants/theme';
 
 type OperationFilter = OperationType | 'all';
 type EntityFilter = EntityType | 'all';
 
 export function HistoryScreen() {
   const { t } = useTranslation();
+  const colors = useThemeStore((s) => s.colors);
   const {
     items,
     loading,
@@ -66,13 +67,13 @@ export function HistoryScreen() {
 
   const chipCls = (active: boolean) =>
     `mr-2 px-3 rounded-full border ${
-      active ? 'bg-red-600 border-red-600' : 'border-gray-300 bg-white'
+      active ? 'bg-primary border-theme-error' : 'border-theme-border bg-theme-card'
     }`;
   const chipTextCls = (active: boolean) =>
-    `text-sm py-1.5 ${active ? 'text-white' : 'text-gray-700'}`;
+    `text-sm py-1.5 ${active ? 'text-white' : 'text-theme-text'}`;
 
   return (
-    <View className="flex-1 bg-gray-50">
+    <View className="flex-1 bg-theme-background">
       <View className="pt-3 pb-1 px-4">
         <ScrollView horizontal showsHorizontalScrollIndicator={false}>
           {opFilters.map((f) => (
@@ -127,7 +128,7 @@ export function HistoryScreen() {
         onEndReachedThreshold={0.2}
         ListEmptyComponent={
           !loading ? (
-            <Text className="text-center text-gray-400 mt-12">
+            <Text className="text-center text-theme-textSecondary mt-12">
               {t('common.noData')}
             </Text>
           ) : null
@@ -136,7 +137,7 @@ export function HistoryScreen() {
           loading && page > 1 ? (
             <ActivityIndicator
               size="small"
-              color={Colors.primary}
+              color={colors.error}
               style={{ marginVertical: 16 }}
             />
           ) : null

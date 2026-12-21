@@ -83,7 +83,7 @@ export function ChangePasswordForm() {
       {!!message && (
         <Text
           className="text-sm mb-3"
-          style={{ color: message.kind === 'error' ? Colors.primary : colors.text }}
+          style={{ color: message.kind === 'error' ? colors.error : colors.text }}
           testID="password-message"
         >
           {message.text}
