@@ -13,9 +13,13 @@ const mockPost = jest.fn();
 jest.mock('react-i18next', () => ({
   useTranslation: () => ({ t: (key: string) => key }),
 }));
+const mockSetItem = jest.fn();
 jest.mock('@api/axios-client', () => ({
   apiClient: { post: (...args: unknown[]) => mockPost(...args) },
+  ACCESS_TOKEN_KEY: 'sm_access_token',
+  REFRESH_TOKEN_KEY: 'sm_refresh_token',
 }));
+jest.mock('expo-secure-store', () => ({ setItemAsync: (...args: unknown[]) => mockSetItem(...args) }));
 // ds-allow-hardcode: test fixture colours, never rendered to users
 jest.mock('@store/theme-store', () => ({
   useThemeStore: () => ({
@@ -90,6 +94,15 @@ describe('ChangePasswordForm', () => {
       currentPassword: 'old-password',
       newPassword: 'new-password',
     });
+  });
+
+  it('keeps this device signed in with the new tokens the server returns', async () => {
+    mockPost.mockResolvedValueOnce({ data: { data: { access_token: 'new-access', refresh_token: 'new-refresh' } } });
+    await render(<ChangePasswordForm />);
+    await fill('old-password', 'new-password');
+
+    await waitFor(() => expect(mockSetItem).toHaveBeenCalledWith('sm_refresh_token', 'new-refresh'));
+    expect(mockSetItem).toHaveBeenCalledWith('sm_access_token', 'new-access');
   });
 
   it('blocks a mismatched confirmation without calling the API', async () => {
