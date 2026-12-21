@@ -1,16 +1,6 @@
 import React, { useState } from 'react';
-import {
-  View,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  ActivityIndicator,
-  KeyboardAvoidingView,
-  Platform,
-  ScrollView,
-  Modal,
-  Alert,
-} from 'react-native';
+import { View, TouchableOpacity, ActivityIndicator, KeyboardAvoidingView, Platform, ScrollView, Modal, Alert } from 'react-native';
+import { Text, TextInput } from '@/components/AppText';
 import { useTranslation } from 'react-i18next';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import type { AuthStackParamList } from '@navigation/AppNavigator';
@@ -50,14 +40,14 @@ export function LoginScreen({ navigation }: Props) {
       const res = await apiClient.get(`/invitations/${inviteCodeInput}`);
       if (res.data?.data?.organization_name) {
         setPendingInviteCode(inviteCodeInput);
-        setInviteMsg(`Invited to ${res.data.data.organization_name}!`);
+        setInviteMsg(t('invite.invitedTo', { org: res.data.data.organization_name }));
         if (res.data.data.email) {
           setEmail(res.data.data.email);
         }
         setTimeout(() => setInviteModalVisible(false), 2000);
       }
     } catch (e: any) {
-      Alert.alert('Error', e?.response?.data?.message || 'Invalid invite code');
+      Alert.alert(t('common.error'), e?.response?.data?.message || t('invite.invalid'));
     } finally {
       setVerifyingInvite(false);
     }
@@ -101,9 +91,9 @@ export function LoginScreen({ navigation }: Props) {
       // @ts-ignore
       const fileUri = `${FileSystem.documentDirectory}offline_backup.json`;
       await FileSystem.writeAsStringAsync(fileUri, JSON.stringify(syncQueue));
-      Alert.alert('Exported', `Backup saved to ${fileUri}`);
+      Alert.alert(t('messages.success.exported'), t('offlineData.exported', { path: fileUri }));
     } catch (e) {
-      Alert.alert('Error', 'Failed to export backup');
+      Alert.alert(t('common.error'), t('messages.error.export'));
     } finally {
       setExportingBackup(false);
     }
@@ -112,26 +102,26 @@ export function LoginScreen({ navigation }: Props) {
   return (
     <KeyboardAvoidingView
       behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-      className="flex-1 bg-white"
+      className="flex-1 bg-theme-card"
     >
       <ScrollView
         contentContainerStyle={{ flexGrow: 1, justifyContent: 'center' }}
         keyboardShouldPersistTaps="handled"
       >
         <View className="px-6">
-          <Text className="text-3xl font-bold text-center mb-2 text-red-600">
+          <Text className="text-3xl font-bold text-center mb-2 text-theme-error">
             {t('app.title')}
           </Text>
 
           {error !== null && (
-            <View className="mb-4 p-3 bg-red-50 rounded-lg border border-red-200">
-              <Text className="text-red-600 text-sm">{error}</Text>
+            <View className="mb-4 p-3 bg-primary-tint rounded-lg border border-theme-error">
+              <Text className="text-theme-error text-sm">{error}</Text>
             </View>
           )}
 
-          <Text className="text-sm mb-1 font-medium text-gray-700">{t('forms.label.email', 'Email Address')}</Text>
+          <Text className="text-sm mb-1 font-medium text-theme-text">{t('forms.label.email')}</Text>
           <TextInput
-            className="border border-gray-300 rounded-lg px-4 py-3 mb-4 text-gray-900"
+            className="border border-theme-border rounded-lg px-4 py-3 mb-4 text-theme-text"
             placeholder="you@example.com"
             value={email}
             onChangeText={setEmail}
@@ -141,9 +131,9 @@ export function LoginScreen({ navigation }: Props) {
             testID="email-input"
           />
 
-          <Text className="text-sm mb-1 font-medium text-gray-700">{t('forms.label.password', 'Password')}</Text>
+          <Text className="text-sm mb-1 font-medium text-theme-text">{t('forms.label.password')}</Text>
           <TextInput
-            className="border border-gray-300 rounded-lg px-4 py-3 mb-2 text-gray-900"
+            className="border border-theme-border rounded-lg px-4 py-3 mb-2 text-theme-text"
             placeholder="********"
             value={password}
             onChangeText={setPassword}
@@ -152,11 +142,11 @@ export function LoginScreen({ navigation }: Props) {
           />
 
           <TouchableOpacity onPress={() => setForgotVisible(true)} testID="forgot-password" className="self-end mb-6">
-            <Text className="text-red-400 text-xs text-right">{t('auth.forgotPassword')}</Text>
+            <Text className="text-theme-error text-xs text-right">{t('auth.forgotPassword')}</Text>
           </TouchableOpacity>
 
           {!!notice && (
-            <Text className="text-green-700 text-sm text-center mb-4" testID="login-notice">
+            <Text className="text-theme-success text-sm text-center mb-4" testID="login-notice">
               {notice}
             </Text>
           )}
@@ -177,7 +167,7 @@ export function LoginScreen({ navigation }: Props) {
           <TouchableOpacity
             onPress={handleLogin}
             disabled={loading}
-            className="bg-red-600 rounded-lg py-4 items-center mb-4"
+            className="bg-primary rounded-lg py-4 items-center mb-4"
             testID="login-button"
           >
             {loading ? (
@@ -193,7 +183,7 @@ export function LoginScreen({ navigation }: Props) {
             onPress={() => navigation.navigate(NAV_KEYS.REGISTER)}
             className="mb-4"
           >
-            <Text className="text-center text-red-600">
+            <Text className="text-center text-theme-error">
               {t('auth.noAccount')}
             </Text>
           </TouchableOpacity>
@@ -202,18 +192,18 @@ export function LoginScreen({ navigation }: Props) {
             onPress={() => useAuthStore.getState().setOffline(true)}
             className="mb-2"
           >
-            <Text className="text-center text-gray-500 font-bold">
-              Cancel / Stay Offline
+            <Text className="text-center text-theme-textSecondary font-bold">
+              {t('auth.stayOffline')}
             </Text>
           </TouchableOpacity>
 
-          <View className="h-[1px] bg-gray-200 my-4" />
+          <View className="h-[1px] bg-theme-border my-4" />
 
           <TouchableOpacity
             onPress={() => setInviteModalVisible(true)}
           >
-            <Text className="text-center text-gray-500 font-bold">
-              Got an invite code?
+            <Text className="text-center text-theme-textSecondary font-bold">
+              {t('invite.haveCode')}
             </Text>
           </TouchableOpacity>
         </View>
@@ -221,23 +211,23 @@ export function LoginScreen({ navigation }: Props) {
 
       <Modal visible={inviteModalVisible} transparent animationType="slide">
         <View className="flex-1 justify-end bg-black/50">
-          <View className="bg-white rounded-t-3xl p-6 shadow-lg">
-            <Text className="text-xl font-bold mb-2">Accept Invitation</Text>
-            <Text className="text-gray-500 mb-4">Enter your 6-character code.</Text>
+          <View className="bg-theme-card rounded-t-3xl p-6 shadow-lg">
+            <Text className="text-xl font-bold mb-2">{t('invite.acceptTitle')}</Text>
+            <Text className="text-theme-textSecondary mb-4">{t('invite.enterCode')}</Text>
             <TextInput
-              className="border border-gray-300 rounded-lg px-4 py-3 mb-2 text-gray-900"
-              placeholder="Invite Code"
+              className="border border-theme-border rounded-lg px-4 py-3 mb-2 text-theme-text"
+              placeholder={t('invite.code')}
               value={inviteCodeInput}
               onChangeText={setInviteCodeInput}
               autoCapitalize="characters"
             />
-            {!!inviteMsg && <Text className="text-green-600 mb-4 font-bold">{inviteMsg}</Text>}
+            {!!inviteMsg && <Text className="text-theme-success mb-4 font-bold">{inviteMsg}</Text>}
             <View className="flex-row justify-end space-x-2 mt-2">
               <TouchableOpacity onPress={() => setInviteModalVisible(false)} className="px-4 py-2">
-                <Text className="text-gray-500 font-bold">Cancel</Text>
+                <Text className="text-theme-textSecondary font-bold">{t('actions.cancel')}</Text>
               </TouchableOpacity>
-              <TouchableOpacity onPress={handleVerifyInvite} disabled={verifyingInvite} className="bg-red-600 px-6 py-2 rounded-lg">
-                <Text className="text-white font-bold">{verifyingInvite ? '...' : 'Verify'}</Text>
+              <TouchableOpacity onPress={handleVerifyInvite} disabled={verifyingInvite} className="bg-primary px-6 py-2 rounded-lg">
+                <Text className="text-white font-bold">{verifyingInvite ? '…' : t('invite.verify')}</Text>
               </TouchableOpacity>
             </View>
           </View>
@@ -246,18 +236,18 @@ export function LoginScreen({ navigation }: Props) {
 
       <Modal visible={conflictModalVisible} transparent animationType="fade">
         <View className="flex-1 justify-center bg-black/50 p-6">
-          <View className="bg-white rounded-2xl p-6 shadow-lg">
-            <Text className="text-xl font-bold text-red-600 mb-2">Unsaved Offline Data</Text>
-            <Text className="text-gray-700 mb-4">Logging in will overwrite your local offline data. Export a JSON backup first?</Text>
+          <View className="bg-theme-card rounded-2xl p-6 shadow-lg">
+            <Text className="text-xl font-bold text-theme-error mb-2">{t('offlineData.title')}</Text>
+            <Text className="text-theme-text mb-4">{t('offlineData.loginBody')}</Text>
             <View className="flex-col gap-2 mt-2">
-              <TouchableOpacity onPress={exportBackup} disabled={exportingBackup} className="bg-green-600 py-3 rounded-lg items-center">
-                <Text className="text-white font-bold">{exportingBackup ? 'Exporting...' : 'Export Backup (.json)'}</Text>
+              <TouchableOpacity onPress={exportBackup} disabled={exportingBackup} className="bg-fill-success py-3 rounded-lg items-center">
+                <Text className="text-white font-bold">{exportingBackup ? t('offlineData.exporting') : t('offlineData.export')}</Text>
               </TouchableOpacity>
-              <TouchableOpacity onPress={proceedWithLogin} className="bg-red-50 border border-red-200 py-3 rounded-lg items-center mt-2">
-                <Text className="text-red-600 font-bold">Discard & Login</Text>
+              <TouchableOpacity onPress={proceedWithLogin} className="bg-primary-tint border border-theme-error py-3 rounded-lg items-center mt-2">
+                <Text className="text-theme-error font-bold">{t('offlineData.discardLogin')}</Text>
               </TouchableOpacity>
               <TouchableOpacity onPress={() => setConflictModalVisible(false)} className="py-3 items-center mt-2">
-                <Text className="text-gray-500 font-bold">Cancel</Text>
+                <Text className="text-theme-textSecondary font-bold">{t('actions.cancel')}</Text>
               </TouchableOpacity>
             </View>
           </View>

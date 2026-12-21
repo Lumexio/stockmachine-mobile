@@ -1,20 +1,12 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import {
-  View,
-  Text,
-  ScrollView,
-  TouchableOpacity,
-  ActivityIndicator,
-  Alert,
-  RefreshControl,
-} from 'react-native';
+import { View, ScrollView, TouchableOpacity, ActivityIndicator, Alert, RefreshControl } from 'react-native';
+import { Text } from '@/components/AppText';
 import { useTranslation } from 'react-i18next';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useThemeStore } from '@store/theme-store';
 import { useProductsStore } from '../store/products-store';
 import { StockActionSheet, StockAction } from '../components/StockActionSheet';
 import { NAV_KEYS } from '@constants/nav-keys';
-import { Colors } from '@constants/theme';
 import type { ProductsStackParamList } from '../types';
 
 type Props = NativeStackScreenProps<
@@ -63,7 +55,7 @@ export function ProductDetailScreen({ route, navigation }: Props) {
   if (loading || selectedProduct === null || selectedProduct.id !== id) {
     return (
       <View className="flex-1 items-center justify-center" style={{ backgroundColor: colors.background }}>
-        <ActivityIndicator size="large" color={Colors.primary} />
+        <ActivityIndicator size="large" color={colors.error} />
       </View>
     );
   }
@@ -82,7 +74,7 @@ export function ProductDetailScreen({ route, navigation }: Props) {
             {selectedProduct.name}
           </Text>
           <View className="flex-row items-baseline mt-2">
-            <Text className="text-4xl font-bold text-red-600">
+            <Text className="text-4xl font-bold text-theme-error">
               {selectedProduct.quantity}
             </Text>
             <Text className="ml-2 text-sm" style={{ color: colors.textSecondary }}>
@@ -94,7 +86,7 @@ export function ProductDetailScreen({ route, navigation }: Props) {
         <View className="flex-row mb-4" style={{ gap: 12 }}>
           <TouchableOpacity
             onPress={() => setSheetAction('entry')}
-            className="flex-1 bg-green-600 rounded-3xl py-4 items-center"
+            className="flex-1 bg-fill-success rounded-3xl py-4 items-center"
             testID="entry-button"
           >
             <Text className="text-white font-semibold">
@@ -103,7 +95,7 @@ export function ProductDetailScreen({ route, navigation }: Props) {
           </TouchableOpacity>
           <TouchableOpacity
             onPress={() => setSheetAction('withdrawal')}
-            className="flex-1 bg-orange-500 rounded-3xl py-4 items-center"
+            className="flex-1 bg-fill-warning rounded-3xl py-4 items-center"
             testID="withdrawal-button"
           >
             <Text className="text-white font-semibold">
@@ -119,19 +111,19 @@ export function ProductDetailScreen({ route, navigation }: Props) {
                 id: selectedProduct.id,
               })
             }
-            className="flex-1 border border-red-600 rounded-3xl py-3 items-center"
+            className="flex-1 border border-theme-error rounded-3xl py-3 items-center"
             testID="edit-button"
           >
-            <Text className="text-red-600 font-medium">
+            <Text className="text-theme-error font-medium">
               {t('actions.edit')}
             </Text>
           </TouchableOpacity>
           <TouchableOpacity
             onPress={handleDelete}
-            className="flex-1 border border-red-600 rounded-3xl py-3 items-center"
+            className="flex-1 border border-theme-error rounded-3xl py-3 items-center"
             testID="delete-button"
           >
-            <Text className="text-red-600 font-medium">
+            <Text className="text-theme-error font-medium">
               {t('actions.delete')}
             </Text>
           </TouchableOpacity>

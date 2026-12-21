@@ -1,5 +1,6 @@
 import React from 'react';
-import { View, Text } from 'react-native';
+import { View } from 'react-native';
+import { Text } from '@/components/AppText';
 import { CartesianChart, Bar } from 'victory-native';
 import type { MovementData } from '../api/dashboard-api';
 import { useThemeStore } from '@store/theme-store';
@@ -33,14 +34,12 @@ export function MovementsChart({ data, label }: MovementsChartProps) {
               <Bar
                 points={points.entries}
                 chartBounds={chartBounds}
-                color="#E53935"
-                roundedCorners={{ topLeft: 4, topRight: 4 }}
+                color={colors.success}
               />
               <Bar
                 points={points.withdrawals}
                 chartBounds={chartBounds}
-                color="#90A4AE"
-                roundedCorners={{ topLeft: 4, topRight: 4 }}
+                color={colors.error}
               />
             </>
           )}

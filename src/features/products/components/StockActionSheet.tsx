@@ -1,15 +1,6 @@
 import React, { useState } from 'react';
-import {
-  Modal,
-  View,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  TouchableWithoutFeedback,
-  KeyboardAvoidingView,
-  Platform,
-  ActivityIndicator,
-} from 'react-native';
+import { Modal, View, TouchableOpacity, TouchableWithoutFeedback, KeyboardAvoidingView, Platform, ActivityIndicator } from 'react-native';
+import { Text, TextInput } from '@/components/AppText';
 import { useTranslation } from 'react-i18next';
 
 export type StockAction = 'entry' | 'withdrawal';
@@ -79,20 +70,20 @@ export function StockActionSheet({
             <KeyboardAvoidingView
               behavior={Platform.OS === 'ios' ? 'padding' : undefined}
             >
-              <View className="bg-white rounded-t-2xl p-6">
-                <Text className="text-lg font-bold text-gray-900 mb-4">
+              <View className="bg-theme-card rounded-t-2xl p-6">
+                <Text className="text-lg font-bold text-theme-text mb-4">
                   {title}
                 </Text>
 
                 {error !== null && (
-                  <Text className="text-red-600 text-sm mb-3">{error}</Text>
+                  <Text className="text-theme-error text-sm mb-3">{error}</Text>
                 )}
 
-                <Text className="text-sm text-gray-600 mb-1">
+                <Text className="text-sm text-theme-textSecondary mb-1">
                   {t('common.quantity')}
                 </Text>
                 <TextInput
-                  className="border border-gray-300 rounded-lg px-4 py-3 mb-4 text-gray-900"
+                  className="border border-theme-border rounded-lg px-4 py-3 mb-4 text-theme-text"
                   value={quantity}
                   onChangeText={setQuantity}
                   keyboardType="numeric"
@@ -100,11 +91,11 @@ export function StockActionSheet({
                   testID="stock-quantity-input"
                 />
 
-                <Text className="text-sm text-gray-600 mb-1">
+                <Text className="text-sm text-theme-textSecondary mb-1">
                   {t('common.notes')} ({t('common.optional')})
                 </Text>
                 <TextInput
-                  className="border border-gray-300 rounded-lg px-4 py-3 mb-6 text-gray-900"
+                  className="border border-theme-border rounded-lg px-4 py-3 mb-6 text-theme-text"
                   value={notes}
                   onChangeText={setNotes}
                   placeholder={t('forms.placeholders.notes')}
@@ -116,14 +107,14 @@ export function StockActionSheet({
                 <View className="flex-row" style={{ gap: 12 }}>
                   <TouchableOpacity
                     onPress={handleClose}
-                    className="flex-1 border border-gray-300 rounded-lg py-3 items-center"
+                    className="flex-1 border border-theme-border rounded-lg py-3 items-center"
                   >
-                    <Text className="text-gray-700">{t('actions.cancel')}</Text>
+                    <Text className="text-theme-text">{t('actions.cancel')}</Text>
                   </TouchableOpacity>
                   <TouchableOpacity
                     onPress={handleConfirm}
                     disabled={loading}
-                    className="flex-1 bg-red-600 rounded-lg py-3 items-center"
+                    className="flex-1 bg-primary rounded-lg py-3 items-center"
                     testID="stock-confirm-button"
                   >
                     {loading ? (

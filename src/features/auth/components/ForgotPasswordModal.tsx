@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { View, Text, TextInput, TouchableOpacity, ActivityIndicator, Modal } from 'react-native';
+import { View, TouchableOpacity, ActivityIndicator, Modal } from 'react-native';
+import { Text, TextInput } from '@/components/AppText';
 import { useTranslation } from 'react-i18next';
 import { apiClient } from '@api/axios-client';
 import { useThemeStore } from '@store/theme-store';
@@ -124,7 +125,7 @@ export function ForgotPasswordModal({ visible, initialEmail = '', onClose, onDon
           )}
 
           {!!error && (
-            <Text className="text-sm mb-3" style={{ color: Colors.primary }} testID="reset-error">
+            <Text className="text-sm mb-3" style={{ color: colors.error }} testID="reset-error">
               {error}
             </Text>
           )}
@@ -148,7 +149,7 @@ export function ForgotPasswordModal({ visible, initialEmail = '', onClose, onDon
           <View className="flex-row justify-between">
             {step === 'reset' ? (
               <TouchableOpacity onPress={() => setStep('request')}>
-                <Text className="text-sm" style={{ color: Colors.primary }}>{t('auth.reset.resend')}</Text>
+                <Text className="text-sm" style={{ color: colors.error }}>{t('auth.reset.resend')}</Text>
               </TouchableOpacity>
             ) : (
               <View />

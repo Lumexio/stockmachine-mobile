@@ -1,7 +1,9 @@
 import React from 'react';
-import { View, Text, TouchableOpacity, ScrollView, Switch } from 'react-native';
+import { View, TouchableOpacity, ScrollView, Switch } from 'react-native';
+import { Text } from '@/components/AppText';
 import { useTranslation } from 'react-i18next';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
+import { Colors } from '@constants/theme';
 import { useThemeStore, type ColorScheme } from '@store/theme-store';
 import { useAuthStore } from '@store/auth-store';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -72,8 +74,8 @@ export function SettingsScreen() {
                   onPress={() => i18n.changeLanguage(lang.code)}
                   className="px-4 py-2 rounded-full border"
                   style={{
-                    backgroundColor: currentLang === lang.code ? '#E53935' : colors.card,
-                    borderColor: currentLang === lang.code ? '#E53935' : colors.border,
+                    backgroundColor: currentLang === lang.code ? Colors.primary : colors.card,
+                    borderColor: currentLang === lang.code ? Colors.primary : colors.border,
                   }}
                   testID={`lang-${lang.code}`}
                 >
@@ -103,12 +105,12 @@ export function SettingsScreen() {
             {/* Dark Mode Switch */}
             <View className="flex-row items-center justify-between mb-4">
               <Text className="text-sm font-semibold" style={{ color: colors.text }}>
-                Dark Theme Mode
+                {t('settings.darkMode')}
               </Text>
               <Switch
                 value={isDarkActive}
                 onValueChange={() => toggle()}
-                trackColor={{ false: '#767577', true: '#E53935' }}
+                trackColor={{ false: colors.border, true: Colors.primary }}
               />
             </View>
 
@@ -116,7 +118,7 @@ export function SettingsScreen() {
               {/* Light Schemes Column */}
               <View style={{ flex: 1, gap: 8 }}>
                 <Text className="text-xs font-bold uppercase mb-1" style={{ color: colors.textSecondary }}>
-                  Light Schemes
+                  {t('settings.lightSchemes')}
                 </Text>
                 {LIGHT_SCHEMES.map((item) => (
                   <TouchableOpacity
@@ -125,14 +127,14 @@ export function SettingsScreen() {
                     className="p-3 rounded-lg border flex-row items-center justify-between"
                     style={{
                       backgroundColor: scheme === item.value ? colors.surface : colors.card,
-                      borderColor: scheme === item.value ? '#E53935' : colors.border,
+                      borderColor: scheme === item.value ? colors.error : colors.border,
                     }}
                   >
                     <Text className="text-xs font-semibold" style={{ color: colors.text }}>
                       {item.label}
                     </Text>
                     {scheme === item.value && (
-                      <MaterialCommunityIcons name="check-circle" size={14} color="#E53935" />
+                      <MaterialCommunityIcons name="check-circle" size={14} color={colors.error} />
                     )}
                   </TouchableOpacity>
                 ))}
@@ -141,7 +143,7 @@ export function SettingsScreen() {
               {/* Dark Schemes Column */}
               <View style={{ flex: 1, gap: 8 }}>
                 <Text className="text-xs font-bold uppercase mb-1" style={{ color: colors.textSecondary }}>
-                  Dark Schemes
+                  {t('settings.darkSchemes')}
                 </Text>
                 {DARK_SCHEMES.map((item) => (
                   <TouchableOpacity
@@ -150,14 +152,14 @@ export function SettingsScreen() {
                     className="p-3 rounded-lg border flex-row items-center justify-between"
                     style={{
                       backgroundColor: scheme === item.value ? colors.surface : colors.card,
-                      borderColor: scheme === item.value ? '#E53935' : colors.border,
+                      borderColor: scheme === item.value ? colors.error : colors.border,
                     }}
                   >
                     <Text className="text-xs font-semibold" style={{ color: colors.text }}>
                       {item.label}
                     </Text>
                     {scheme === item.value && (
-                      <MaterialCommunityIcons name="check-circle" size={14} color="#E53935" />
+                      <MaterialCommunityIcons name="check-circle" size={14} color={colors.error} />
                     )}
                   </TouchableOpacity>
                 ))}
@@ -172,12 +174,12 @@ export function SettingsScreen() {
             <View className="flex-row items-center mb-2" style={{ gap: 6 }}>
               <MaterialCommunityIcons name="cloud-sync" size={16} color={colors.icon} />
               <Text className="text-xs uppercase tracking-wide" style={{ color: colors.textSecondary }}>
-                Data Sync
+                {t('onboarding.title')}
               </Text>
             </View>
             <View className="rounded-3xl p-4 " style={{ backgroundColor: colors.card, borderWidth: 1, borderColor: colors.border }}>
               <Text className="text-xs font-bold uppercase mb-3" style={{ color: colors.textSecondary }}>
-                Storage Preference
+                {t('settings.storage')}
               </Text>
               <View className="flex-row" style={{ gap: 8 }}>
                 <TouchableOpacity
@@ -185,11 +187,11 @@ export function SettingsScreen() {
                   className="flex-1 p-3 rounded-lg border items-center justify-center"
                   style={{
                     backgroundColor: storagePreference === 'server' ? colors.surface : colors.card,
-                    borderColor: storagePreference === 'server' ? '#E53935' : colors.border,
+                    borderColor: storagePreference === 'server' ? colors.error : colors.border,
                   }}
                 >
-                  <MaterialCommunityIcons name="server" size={20} color={storagePreference === 'server' ? '#E53935' : colors.icon} />
-                  <Text className="text-xs font-semibold mt-1" style={{ color: storagePreference === 'server' ? '#E53935' : colors.text }}>
+                  <MaterialCommunityIcons name="server" size={20} color={storagePreference === 'server' ? colors.error : colors.icon} />
+                  <Text className="text-xs font-semibold mt-1" style={{ color: storagePreference === 'server' ? colors.error : colors.text }}>
                     Comet Server
                   </Text>
                 </TouchableOpacity>
@@ -198,11 +200,11 @@ export function SettingsScreen() {
                   className="flex-1 p-3 rounded-lg border items-center justify-center"
                   style={{
                     backgroundColor: storagePreference === 'gdrive' ? colors.surface : colors.card,
-                    borderColor: storagePreference === 'gdrive' ? '#E53935' : colors.border,
+                    borderColor: storagePreference === 'gdrive' ? colors.error : colors.border,
                   }}
                 >
-                  <MaterialCommunityIcons name="google-drive" size={20} color={storagePreference === 'gdrive' ? '#E53935' : colors.icon} />
-                  <Text className="text-xs font-semibold mt-1" style={{ color: storagePreference === 'gdrive' ? '#E53935' : colors.text }}>
+                  <MaterialCommunityIcons name="google-drive" size={20} color={storagePreference === 'gdrive' ? colors.error : colors.icon} />
+                  <Text className="text-xs font-semibold mt-1" style={{ color: storagePreference === 'gdrive' ? colors.error : colors.text }}>
                     Google Drive
                   </Text>
                 </TouchableOpacity>
@@ -210,7 +212,7 @@ export function SettingsScreen() {
               {storagePreference === 'gdrive' && (
                 <View className="mt-4 p-3 rounded-lg" style={{ backgroundColor: colors.surface }}>
                   <Text className="text-xs" style={{ color: colors.text }}>
-                    Google Drive sync is managed via the Web Dashboard (stockmachine.online). Please log in there to authorize and perform cloud sync operations.
+                    {t('onboarding.driveOnWeb')}
                   </Text>
                 </View>
               )}
@@ -223,15 +225,15 @@ export function SettingsScreen() {
           <View className="flex-row items-center mb-2" style={{ gap: 6 }}>
             <MaterialCommunityIcons name="cellphone-arrow-down" size={16} color={colors.icon} />
             <Text className="text-xs uppercase tracking-wide" style={{ color: colors.textSecondary }}>
-              {t('settings.updates', 'Updates')}
+              {t('settings.updates')}
             </Text>
           </View>
           <View className="rounded-3xl p-4 " style={{ backgroundColor: colors.card, borderWidth: 1, borderColor: colors.border }}>
              <TouchableOpacity 
-               className="bg-red-600 rounded-lg py-3 items-center"
+               className="bg-primary rounded-lg py-3 items-center"
                onPress={() => checkForUpdates(true)}
              >
-                <Text className="text-white font-bold">Check for Updates</Text>
+                <Text className="text-white font-bold">{t('settings.checkUpdates')}</Text>
              </TouchableOpacity>
           </View>
         </View>

@@ -1,13 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import {
-  View,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  ScrollView,
-  ActivityIndicator,
-  Alert,
-} from 'react-native';
+import { View, TouchableOpacity, ScrollView, ActivityIndicator, Alert } from 'react-native';
+import { Text, TextInput } from '@/components/AppText';
 import { useTranslation } from 'react-i18next';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useThemeStore } from '@store/theme-store';
@@ -54,7 +47,7 @@ export function SupplierFormScreen({ route, navigation }: Props) {
 
   const handleSave = async () => {
     if (!name.trim()) {
-      setFormError(t('forms.validation.required', 'Name is required'));
+      setFormError(t('forms.validation.required'));
       return;
     }
     setFormError('');
@@ -74,7 +67,7 @@ export function SupplierFormScreen({ route, navigation }: Props) {
       }
       navigation.goBack();
     } catch (error: any) {
-      const msg = error?.response?.data?.message || error?.message || t('messages.error.create', 'Error');
+      const msg = error?.response?.data?.message || error?.message || t('messages.error.create');
       setFormError(msg);
     } finally {
       setSaving(false);
@@ -85,13 +78,13 @@ export function SupplierFormScreen({ route, navigation }: Props) {
     <ScrollView className="flex-1" style={{ backgroundColor: colors.background }}>
         {!!formError && (
           <View style={{ backgroundColor: `${Colors.primary}20`, padding: 12, borderRadius: 0, marginBottom: 16, marginTop: 16, marginHorizontal: 16 }}>
-            <Text style={{ color: Colors.primary, fontSize: 14 }}>{formError}</Text>
+            <Text style={{ color: colors.error, fontSize: 14 }}>{formError}</Text>
           </View>
         )}
       <View className="p-4" style={{ gap: 16 }}>
         <View>
           <Text className="text-sm mb-1" style={{ color: colors.text }}>
-            {t('forms.label.suppliers.name', 'Name')}
+            {t('forms.label.suppliers.name')}
           </Text>
           <TextInput
             className="border rounded-full px-4 py-3"
@@ -99,13 +92,13 @@ export function SupplierFormScreen({ route, navigation }: Props) {
             placeholderTextColor={colors.textSecondary}
             value={name}
             onChangeText={setName}
-            placeholder={t('forms.placeholders.name', 'Enter name')}
+            placeholder={t('forms.placeholders.name')}
           />
         </View>
 
         <View>
           <Text className="text-sm mb-1" style={{ color: colors.text }}>
-            {t('forms.label.suppliers.contact_name', 'Contact Name')}
+            {t('forms.label.suppliers.contact_name')}
           </Text>
           <TextInput
             className="border rounded-full px-4 py-3"
@@ -113,13 +106,13 @@ export function SupplierFormScreen({ route, navigation }: Props) {
             placeholderTextColor={colors.textSecondary}
             value={contactName}
             onChangeText={setContactName}
-            placeholder={t('forms.placeholders.contact_name', 'Enter contact name')}
+            placeholder={t('forms.placeholders.contact_name')}
           />
         </View>
 
         <View>
           <Text className="text-sm mb-1" style={{ color: colors.text }}>
-            {t('forms.label.suppliers.email', 'Email')}
+            {t('forms.label.suppliers.email')}
           </Text>
           <TextInput
             className="border rounded-full px-4 py-3"
@@ -129,13 +122,13 @@ export function SupplierFormScreen({ route, navigation }: Props) {
             onChangeText={setEmail}
             keyboardType="email-address"
             autoCapitalize="none"
-            placeholder={t('forms.placeholders.email', 'Enter email')}
+            placeholder={t('forms.placeholders.email')}
           />
         </View>
 
         <View>
           <Text className="text-sm mb-1" style={{ color: colors.text }}>
-            {t('forms.label.suppliers.phone', 'Phone')}
+            {t('forms.label.suppliers.phone')}
           </Text>
           <TextInput
             className="border rounded-full px-4 py-3"
@@ -144,13 +137,13 @@ export function SupplierFormScreen({ route, navigation }: Props) {
             value={phone}
             onChangeText={setPhone}
             keyboardType="phone-pad"
-            placeholder={t('forms.placeholders.phone', 'Enter phone')}
+            placeholder={t('forms.placeholders.phone')}
           />
         </View>
 
         <View>
           <Text className="text-sm mb-1" style={{ color: colors.text }}>
-            {t('forms.label.suppliers.address', 'Address')}
+            {t('forms.label.suppliers.address')}
           </Text>
           <TextInput
             className="border rounded-full px-4 py-3"
@@ -160,20 +153,20 @@ export function SupplierFormScreen({ route, navigation }: Props) {
             onChangeText={setAddress}
             multiline
             numberOfLines={3}
-            placeholder={t('forms.placeholders.address', 'Enter address')}
+            placeholder={t('forms.placeholders.address')}
           />
         </View>
 
         <TouchableOpacity
           onPress={handleSave}
           disabled={saving}
-          className="bg-red-600 rounded-3xl py-4 items-center mt-2"
+          className="bg-primary rounded-3xl py-4 items-center mt-2"
         >
           {saving ? (
             <ActivityIndicator color="#fff" />
           ) : (
             <Text className="text-white font-semibold text-base">
-              {t('actions.save', 'Save')}
+              {t('actions.save')}
             </Text>
           )}
         </TouchableOpacity>

@@ -31,6 +31,10 @@ export interface ColorSchemeConfig {
   textSecondary: string;
   border: string;
   icon: string;
+  success: string;
+  warning: string;
+  error: string;
+  info: string;
   statusBar: 'light' | 'dark';
 }
 

@@ -28,6 +28,30 @@ describe('theme (quiet CPM, same family as web and desktop)', () => {
     }
   });
 
+  it('keeps the status colours (history badges, low stock, errors) readable on cards in every scheme', () => {
+    for (const scheme of SCHEMES) {
+      const colors = Colors[scheme] as unknown as Record<'card' | 'success' | 'warning' | 'error' | 'info', string>;
+      for (const status of ['success', 'warning', 'error', 'info'] as const) {
+        expect([scheme, status, contrast(colors[status], colors.card) >= 4.5]).toEqual([scheme, status, true]);
+      }
+    }
+  });
+
+  it('keeps white text on the brand red readable (buttons)', () => {
+    expect(contrast('#FFFFFF', Colors.primary)).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it('makes every Tailwind rounded-* class square and keeps white text readable on the solid fills', () => {
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    const tailwind = require('../../tailwind.config.js');
+    const { full, ...rest } = tailwind.theme.borderRadius;
+    expect(full).toBe('9999px');
+    expect(new Set(Object.values(rest))).toEqual(new Set(['0px']));
+    for (const fill of Object.values(tailwind.theme.extend.colors.fill) as string[]) {
+      expect(contrast('#FFFFFF', fill)).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+
   it('uses square corners and opens on the dark scheme', () => {
     expect([BorderRadius.sm, BorderRadius.md, BorderRadius.lg, BorderRadius.xl]).toEqual([0, 0, 0, 0]);
     const state = useThemeStore.getState();

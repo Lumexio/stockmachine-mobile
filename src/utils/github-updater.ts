@@ -1,12 +1,13 @@
 import { Alert, Platform, Linking } from 'react-native';
 import Constants from 'expo-constants';
 import packageJson from '../../package.json';
+import i18n from 'i18next';
 
 const GITHUB_REPO = 'Lumexio/stockmachine-mobile';
 
 export async function checkForUpdates(manualCheck = false) {
   if (Platform.OS !== 'android') {
-    if (manualCheck) Alert.alert('Notice', 'In-app updates are only supported on Android.');
+    if (manualCheck) Alert.alert(i18n.t('updates.notice'), i18n.t('updates.androidOnly'));
     return;
   }
 
@@ -22,18 +23,18 @@ export async function checkForUpdates(manualCheck = false) {
       const apkAsset = release.assets?.find((a: any) => a.name.endsWith('.apk'));
       if (apkAsset) {
         Alert.alert(
-          'Update Available',
-          `A new version (${latestVersion}) is available. Would you like to download and install it?`,
+          i18n.t('updates.availableTitle'),
+          i18n.t('updates.availableBody', { version: latestVersion }),
           [
-            { text: 'Cancel', style: 'cancel' },
-            { text: 'Download', onPress: () => Linking.openURL(apkAsset.browser_download_url) }
+            { text: i18n.t('actions.cancel'), style: 'cancel' },
+            { text: i18n.t('updates.download'), onPress: () => Linking.openURL(apkAsset.browser_download_url) }
           ]
         );
       }
     } else if (manualCheck) {
-      Alert.alert('Up to date', 'You are running the latest version.');
+      Alert.alert(i18n.t('updates.upToDateTitle'), i18n.t('updates.upToDateBody'));
     }
   } catch (error) {
-    if (manualCheck) Alert.alert('Error', 'Failed to check for updates.');
+    if (manualCheck) Alert.alert(i18n.t('common.error'), i18n.t('updates.failed'));
   }
 }
