@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { View, Text, TouchableOpacity, Modal, TextInput, Alert, ActivityIndicator } from 'react-native';
+import { View, TouchableOpacity, Modal, Alert, ActivityIndicator } from 'react-native';
+import { Text, TextInput } from '@/components/AppText';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useAuthStore } from '@store/auth-store';
 import { useThemeStore } from '@store/theme-store';

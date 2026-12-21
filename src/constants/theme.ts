@@ -1,3 +1,5 @@
+import { Platform } from 'react-native';
+
 // Same palette family as the web and desktop apps; secondary text and the status colours (success, warning,
 // error, info: the web app's values) read at 4.5:1 or more on cards in every scheme.
 export const Colors = {
@@ -149,3 +151,10 @@ export const BorderRadius = {
 export const TOUCHABLE_SIZE = 44;
 
 export const LOW_STOCK_THRESHOLD = 10;
+
+// IBM Plex, like the web and desktop apps; embedded at build time by the expo-font plugin in app.json. iOS names a
+// family by the font's metadata, Android by the fontFamily declared there; fontWeight picks the face on both.
+export const Fonts = {
+  sans: Platform.select({ ios: 'IBM Plex Sans', default: 'IBMPlexSans' }),
+  mono: Platform.select({ ios: 'IBM Plex Mono', default: 'IBMPlexMono' }),
+} as const;

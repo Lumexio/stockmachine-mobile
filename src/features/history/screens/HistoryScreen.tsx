@@ -1,13 +1,6 @@
 import React, { useCallback, useEffect } from 'react';
-import {
-  View,
-  Text,
-  FlatList,
-  TouchableOpacity,
-  ActivityIndicator,
-  RefreshControl,
-  ScrollView,
-} from 'react-native';
+import { View, FlatList, TouchableOpacity, ActivityIndicator, RefreshControl, ScrollView } from 'react-native';
+import { Text } from '@/components/AppText';
 import { useTranslation } from 'react-i18next';
 import { useThemeStore } from '@store/theme-store';
 import { useHistoryStore } from '../store/history-store';

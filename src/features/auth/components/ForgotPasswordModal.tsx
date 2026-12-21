@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { View, Text, TextInput, TouchableOpacity, ActivityIndicator, Modal } from 'react-native';
+import { View, TouchableOpacity, ActivityIndicator, Modal } from 'react-native';
+import { Text, TextInput } from '@/components/AppText';
 import { useTranslation } from 'react-i18next';
 import { apiClient } from '@api/axios-client';
 import { useThemeStore } from '@store/theme-store';

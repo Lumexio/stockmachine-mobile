@@ -1,5 +1,6 @@
 import React from 'react';
-import { View, Text } from 'react-native';
+import { View } from 'react-native';
+import { Text } from '@/components/AppText';
 import { CartesianChart, Bar } from 'victory-native';
 import type { MovementData } from '../api/dashboard-api';
 import { useThemeStore } from '@store/theme-store';
