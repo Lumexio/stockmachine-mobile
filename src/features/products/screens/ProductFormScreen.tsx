@@ -134,8 +134,8 @@ export function ProductFormScreen({ route, navigation }: Props) {
       const { granted } = await requestPermission();
       if (!granted) {
         Alert.alert(
-          t('messages.error.permissionRequired', 'Permission required'),
-          t('messages.error.cameraPermission', 'Camera permission is needed to scan barcodes.')
+          t('messages.error.permissionRequired'),
+          t('messages.error.cameraPermission')
         );
         return;
       }
@@ -186,7 +186,7 @@ export function ProductFormScreen({ route, navigation }: Props) {
 
   const chipCls = (selected: boolean) =>
     `mr-2 px-3 py-2 rounded-full border ${
-      selected ? '' : 'border-gray-300'
+      selected ? '' : 'border-theme-border'
     }`;
     
   const chipStyles = (selected: boolean) => ({
@@ -227,7 +227,7 @@ export function ProductFormScreen({ route, navigation }: Props) {
 
         <View>
           <Text className="text-sm mb-1" style={{ color: colors.text }}>
-            {t('forms.label.products.barcode', 'Barcode')}
+            {t('forms.label.products.barcode')}
           </Text>
           <View className="flex-row items-center" style={{ gap: 8 }}>
             <TextInput
@@ -250,7 +250,7 @@ export function ProductFormScreen({ route, navigation }: Props) {
 
         <View>
           <Text className="text-sm mb-1" style={{ color: colors.text }}>
-            {t('forms.label.products.description', 'Description')}
+            {t('forms.label.products.description')}
           </Text>
           <TextInput
             className="border rounded-full px-4 py-3"
@@ -258,7 +258,7 @@ export function ProductFormScreen({ route, navigation }: Props) {
             placeholderTextColor={colors.textSecondary}
             value={description}
             onChangeText={setDescription}
-            placeholder={getPlaceholder('forms.placeholders.description', t('forms.label.products.description', 'Description'))}
+            placeholder={getPlaceholder('forms.placeholders.description', t('forms.label.products.description'))}
             testID="description-input"
           />
         </View>
@@ -313,7 +313,7 @@ export function ProductFormScreen({ route, navigation }: Props) {
 
         <View>
           <Text className="text-sm mb-1" style={{ color: colors.text }}>
-            {t('forms.label.products.min_stock', 'Min Stock')}
+            {t('forms.label.products.min_stock')}
           </Text>
           <TextInput
             className="border rounded-full px-4 py-3"
@@ -339,7 +339,7 @@ export function ProductFormScreen({ route, navigation }: Props) {
                 style={{ color: colors.text }}
                 dropdownIconColor={colors.text}
               >
-                <Picker.Item label={t('forms.placeholders.selectCategory', 'Select Category')} value={undefined} />
+                <Picker.Item label={t('forms.placeholders.category')} value={undefined} />
                 {categories.map((c) => (
                   <Picker.Item key={c.id} label={c.name} value={c.id} />
                 ))}
@@ -360,7 +360,7 @@ export function ProductFormScreen({ route, navigation }: Props) {
                 style={{ color: colors.text }}
                 dropdownIconColor={colors.text}
               >
-                <Picker.Item label={t('forms.placeholders.selectShelve', 'Select Shelve')} value={undefined} />
+                <Picker.Item label={t('forms.placeholders.shelve')} value={undefined} />
                 {shelves.map((s) => (
                   <Picker.Item key={s.id} label={s.name} value={s.id} />
                 ))}
@@ -381,7 +381,7 @@ export function ProductFormScreen({ route, navigation }: Props) {
                 style={{ color: colors.text }}
                 dropdownIconColor={colors.text}
               >
-                <Picker.Item label={t('forms.placeholders.selectRack', 'Select Rack')} value={undefined} />
+                <Picker.Item label={t('forms.placeholders.rack')} value={undefined} />
                 {racks.map((r) => (
                   <Picker.Item key={r.id} label={r.name} value={r.id} />
                 ))}
@@ -393,7 +393,7 @@ export function ProductFormScreen({ route, navigation }: Props) {
         {suppliers.length > 0 && (
           <View>
             <Text className="text-sm mb-2" style={{ color: colors.text }}>
-              {t('forms.label.products.supplier_name', 'Supplier')}
+              {t('forms.label.products.supplier_name')}
             </Text>
             <View className="border rounded-full overflow-hidden" style={{ borderColor: colors.border, backgroundColor: colors.surface }}>
               <Picker
@@ -402,7 +402,7 @@ export function ProductFormScreen({ route, navigation }: Props) {
                 style={{ color: colors.text }}
                 dropdownIconColor={colors.text}
               >
-                <Picker.Item label={t('forms.placeholders.selectSupplier', 'Select Supplier')} value={undefined} />
+                <Picker.Item label={t('forms.placeholders.supplier')} value={undefined} />
                 {suppliers.map((sup) => (
                   <Picker.Item key={sup.id} label={sup.name} value={sup.id} />
                 ))}
@@ -423,7 +423,7 @@ export function ProductFormScreen({ route, navigation }: Props) {
                 style={{ color: colors.text }}
                 dropdownIconColor={colors.text}
               >
-                <Picker.Item label={t('forms.placeholders.selectStatus', 'Select Status')} value={undefined} />
+                <Picker.Item label={t('forms.placeholders.status')} value={undefined} />
                 {statuses.map((st) => (
                   <Picker.Item key={st.id} label={st.name} value={st.id} />
                 ))}
@@ -435,7 +435,7 @@ export function ProductFormScreen({ route, navigation }: Props) {
         <TouchableOpacity
           onPress={handleSave}
           disabled={saving}
-          className="bg-red-600 rounded-3xl py-4 items-center mt-2"
+          className="bg-primary rounded-3xl py-4 items-center mt-2"
           testID="save-button"
         >
           {saving ? (
@@ -476,7 +476,7 @@ export function ProductFormScreen({ route, navigation }: Props) {
             </View>
             <View style={{ position: 'absolute', bottom: 50, width: '100%', alignItems: 'center' }}>
               <Text style={{ color: 'white', backgroundColor: 'rgba(0,0,0,0.5)', padding: 12, borderRadius: 0 }}>
-                {t('messages.info.pointCamera', 'Point camera at barcode')}
+                {t('messages.info.pointCamera')}
               </Text>
             </View>
           </View>

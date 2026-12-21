@@ -72,7 +72,9 @@ const en = {
       "submit": "Update password",
       "success": "Password updated successfully",
       "wrongCurrent": "Current password is incorrect"
-    }
+    },
+    "profile": "Profile",
+    "stayOffline": "Cancel / stay offline"
   },
   "actions": {
     "create": "Create",
@@ -126,7 +128,12 @@ const en = {
     "noData": "No data found",
     "quantity": "Quantity",
     "notes": "Notes",
-    "optional": "optional"
+    "optional": "optional",
+    "error": "Error",
+    "success": "Done",
+    "menu": "Menu",
+    "history": "History",
+    "settings": "Settings"
   },
   "dashboard": {
     "title": "Dashboard",
@@ -261,7 +268,10 @@ const en = {
         "email": "Email",
         "phone": "Phone",
         "address": "Address"
-      }
+      },
+      "email": "Email address",
+      "password": "Password",
+      "name": "Full name"
     },
     "placeholders": {
       "name": "Enter name",
@@ -276,7 +286,8 @@ const en = {
       "contact_name": "Enter contact name",
       "email": "Enter email",
       "phone": "Enter phone",
-      "address": "Enter address"
+      "address": "Enter address",
+      "supplier": "Select supplier"
     },
     "validation": {
       "required": "This field is required"
@@ -297,6 +308,21 @@ const en = {
       "category": "Categories",
       "rack": "Racks",
       "shelf": "Shelves"
+    },
+    "operations": {
+      "entry": "Entry",
+      "withdrawal": "Withdrawal",
+      "create": "Created",
+      "update": "Updated",
+      "delete": "Deleted"
+    },
+    "entities": {
+      "product": "Product",
+      "category": "Category",
+      "shelf": "Shelve",
+      "rack": "Rack",
+      "supplier": "Supplier",
+      "status": "Status"
     }
   },
   "settings": {
@@ -324,7 +350,13 @@ const en = {
     "snapshotExported": "Snapshot Exported",
     "snapshotTooLarge": "Snapshot too large",
     "snapshotImported": "Snapshot Imported",
-    "colorSchemes": "Color Schemes"
+    "colorSchemes": "Color Schemes",
+    "updates": "Updates",
+    "darkMode": "Dark mode",
+    "lightSchemes": "Light schemes",
+    "darkSchemes": "Dark schemes",
+    "storage": "Storage",
+    "checkUpdates": "Check for updates"
   },
   "welcome": {
     "title": "Welcome to STOCKMACHINE",
@@ -345,7 +377,11 @@ const en = {
   },
   "billing": {
     "planOnWeb": "{{plan}} plan · Manage plan and billing on the web",
-    "opensBrowser": "Opens the StockMachine web app in your browser"
+    "opensBrowser": "Opens the StockMachine web app in your browser",
+    "upgraded": "Your subscription was upgraded.",
+    "checkoutFailed": "Checkout failed",
+    "checkoutError": "Something went wrong during checkout.",
+    "badResponse": "The server sent an unexpected answer."
   },
   "team": {
     "invite": "Invite a team member"
@@ -353,6 +389,79 @@ const en = {
   "support": {
     "badge": "Supporter",
     "buyCoffee": "Buy the dev a coffee"
+  },
+  "location": {
+    "label": "Location",
+    "global": "Global",
+    "allLocations": "Global (all locations)",
+    "select": "Select location",
+    "createNew": "Create new location",
+    "new": "New location",
+    "name": "Location name",
+    "offlineLimit": "Offline use is limited to 1 location.",
+    "createFailed": "Could not create the location."
+  },
+  "onboarding": {
+    "title": "Data sync",
+    "intro": "On the free plan, choose where your catalog syncs across devices:",
+    "serverBody": "Stored on our managed servers. Free plan storage limits apply.",
+    "driveBody": "Sync to your own Drive.",
+    "driveUnlimited": "Unlimited capacity.",
+    "recommended": "(Recommended)",
+    "driveOnWeb": "Google Drive sync is set up in the web app (stockmachine.online). Sign in there to authorize it and sync."
+  },
+  "invite": {
+    "haveCode": "Got an invite code?",
+    "acceptTitle": "Accept invitation",
+    "enterCode": "Enter your 6-character code.",
+    "code": "Invite code",
+    "verify": "Verify",
+    "invitedTo": "Invited to {{org}}!",
+    "invalid": "Invalid invite code",
+    "title": "Invite team member",
+    "body": "We email them a 6-character code.",
+    "role": "Role",
+    "member": "Member (standard access)",
+    "admin": "Admin (can invite others)",
+    "send": "Send invite",
+    "sent": "Invitation sent.",
+    "sendFailed": "Could not send the invitation."
+  },
+  "offlineData": {
+    "title": "Unsaved offline data",
+    "loginBody": "Logging in replaces the data you saved offline. Export a JSON backup first?",
+    "registerBody": "Registering replaces the data you saved offline. Export a JSON backup first?",
+    "export": "Export backup (.json)",
+    "exporting": "Exporting…",
+    "discardLogin": "Discard and log in",
+    "discardRegister": "Discard and register",
+    "exported": "Backup saved to {{path}}"
+  },
+  "profile": {
+    "offlineTitle": "You’re offline",
+    "offlineBody": "Log in or create an account to sync your inventory, manage your team and use paid features.",
+    "saving": "Saving…",
+    "save": "Save profile changes",
+    "updatedLocal": "Profile updated on this device.",
+    "updated": "Profile updated.",
+    "updateFailed": "Could not update the profile.",
+    "eraseTitle": "Erase local data",
+    "eraseBody": "Erase all data stored on this device? This cannot be undone.",
+    "eraseConfirm": "Erase"
+  },
+  "products": {
+    "limitTitle": "Plan limit reached",
+    "limitBody": "You’ve reached the product limit for your plan. Upgrade to add more."
+  },
+  "updates": {
+    "notice": "Notice",
+    "androidOnly": "In-app updates are only available on Android.",
+    "availableTitle": "Update available",
+    "availableBody": "Version {{version}} is available. Download and install it?",
+    "download": "Download",
+    "upToDateTitle": "Up to date",
+    "upToDateBody": "You have the latest version.",
+    "failed": "Could not check for updates."
   }
 } as const;
 

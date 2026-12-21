@@ -9,7 +9,7 @@ interface KpiCardProps {
   onPress?: () => void;
 }
 
-export function KpiCard({ label, value, accent = '#E53935', onPress }: KpiCardProps) {
+export function KpiCard({ label, value, accent, onPress }: KpiCardProps) {
   const { colors } = useThemeStore();
   const Container = onPress ? TouchableOpacity : View;
 
@@ -20,7 +20,7 @@ export function KpiCard({ label, value, accent = '#E53935', onPress }: KpiCardPr
       style={{ flex: 1, margin: 4, minWidth: '45%', backgroundColor: colors.surface }}
     >
       <Text className="text-xs mb-1" style={{ color: colors.textSecondary }}>{label}</Text>
-      <Text className="text-2xl font-bold" style={{ color: accent }}>
+      <Text className="text-2xl font-bold" style={{ color: accent ?? colors.text }}>
         {value}
       </Text>
     </Container>

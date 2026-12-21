@@ -2,6 +2,7 @@ import React from 'react';
 import { View, Text, TouchableOpacity, SafeAreaView } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
+import { useThemeStore } from '@store/theme-store';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import type { AuthStackParamList } from '@navigation/AppNavigator';
 import { useAuthStore } from '@store/auth-store';
@@ -11,6 +12,7 @@ type Props = NativeStackScreenProps<AuthStackParamList, typeof NAV_KEYS.WELCOME>
 
 export function WelcomeScreen({ navigation }: Props) {
   const { t } = useTranslation();
+  const colors = useThemeStore((s) => s.colors);
   const setOffline = useAuthStore((s) => s.setOffline);
   const setHasSeenWelcome = useAuthStore((s) => s.setHasSeenWelcome);
 
@@ -30,21 +32,21 @@ export function WelcomeScreen({ navigation }: Props) {
   };
 
   return (
-    <SafeAreaView className="flex-1 bg-white">
+    <SafeAreaView className="flex-1 bg-theme-card">
       <View className="flex-1 justify-between px-6 py-12">
         {/* Header Content */}
         <View className="flex-1 justify-center items-center">
-          <View className="mb-6 p-6 bg-red-50 rounded-full">
+          <View className="mb-6 p-6 bg-primary-tint rounded-full">
             <MaterialCommunityIcons
               name="package-variant-closed"
               size={80}
-              color="#E53935"
+              color={colors.error}
             />
           </View>
-          <Text className="text-3xl font-extrabold text-gray-900 text-center mb-3">
+          <Text className="text-3xl font-extrabold text-theme-text text-center mb-3">
             {t('welcome.title')}
           </Text>
-          <Text className="text-base text-gray-500 text-center px-4 leading-6">
+          <Text className="text-base text-theme-textSecondary text-center px-4 leading-6">
             {t('welcome.subtitle')}
           </Text>
         </View>
@@ -54,7 +56,7 @@ export function WelcomeScreen({ navigation }: Props) {
           {/* Log In */}
           <TouchableOpacity
             onPress={handleLogin}
-            className="bg-red-600 rounded-3xl py-4 flex-row justify-center items-center "
+            className="bg-primary rounded-3xl py-4 flex-row justify-center items-center "
             testID="welcome-login-btn"
           >
             <MaterialCommunityIcons
@@ -71,16 +73,16 @@ export function WelcomeScreen({ navigation }: Props) {
           {/* Register Online */}
           <TouchableOpacity
             onPress={handleRegister}
-            className="border border-red-600 rounded-3xl py-4 flex-row justify-center items-center"
+            className="border border-theme-error rounded-3xl py-4 flex-row justify-center items-center"
             testID="welcome-register-btn"
           >
             <MaterialCommunityIcons
               name="open-in-new"
               size={20}
-              color="#E53935"
+              color={colors.error}
               style={{ marginRight: 8 }}
             />
-            <Text className="text-red-600 font-bold text-base">
+            <Text className="text-theme-error font-bold text-base">
               {t('welcome.registerBtn')}
             </Text>
           </TouchableOpacity>
@@ -94,10 +96,10 @@ export function WelcomeScreen({ navigation }: Props) {
             <MaterialCommunityIcons
               name="wifi-off"
               size={20}
-              color="#6B7280"
+              color={colors.textSecondary}
               style={{ marginRight: 8 }}
             />
-            <Text className="text-gray-500 font-semibold text-base">
+            <Text className="text-theme-textSecondary font-semibold text-base">
               {t('welcome.offlineBtn')}
             </Text>
           </TouchableOpacity>

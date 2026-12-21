@@ -42,13 +42,13 @@ export function ProfileScreen() {
     setSendingInvite(true);
     try {
       await apiClient.post('/invitations', { email: inviteEmail, role: inviteRole });
-      Alert.alert('Success', 'Invitation sent successfully');
+      Alert.alert(t('common.success'), t('invite.sent'));
       setInviteModalVisible(false);
       setInviteEmail('');
       setInviteRole('member');
     } catch (e: any) {
       const message = e?.response?.data?.message;
-      Alert.alert('Error', message === 'EMAIL_NOT_VERIFIED' ? t('auth.verify.required') : message || 'Failed to send invite');
+      Alert.alert(t('common.error'), message === 'EMAIL_NOT_VERIFIED' ? t('auth.verify.required') : message || t('invite.sendFailed'));
     } finally {
       setSendingInvite(false);
     }
@@ -65,10 +65,10 @@ export function ProfileScreen() {
   const handleLogout = () => confirmLogout(t, () => logout());
 
   const handleClearData = () => {
-    Alert.alert('Clear All Data', 'Are you sure you want to erase all local data? This cannot be undone.', [
+    Alert.alert(t('profile.eraseTitle'), t('profile.eraseBody'), [
       { text: t('actions.cancel'), style: 'cancel' },
       {
-        text: 'Erase Data',
+        text: t('profile.eraseConfirm'),
         style: 'destructive',
         onPress: async () => {
           await AsyncStorage.clear();
@@ -98,7 +98,7 @@ export function ProfileScreen() {
     try {
       if (isOffline) {
         updateUser({ name, photo_url: photoUrl });
-        Alert.alert('Success', 'Profile updated locally');
+        Alert.alert(t('common.success'), t('profile.updatedLocal'));
       } else {
         await apiClient.post('/auth/profile', {
           name: name,
@@ -109,10 +109,10 @@ export function ProfileScreen() {
         if (res.data?.data) {
            updateUser(res.data.data);
         }
-        Alert.alert('Success', 'Profile updated successfully');
+        Alert.alert(t('common.success'), t('profile.updated'));
       }
     } catch (e: any) {
-      Alert.alert('Error', e?.response?.data?.message || e.message || 'Failed to update profile');
+      Alert.alert(t('common.error'), e?.response?.data?.message || e.message || t('profile.updateFailed'));
     } finally {
       setSavingProfile(false);
     }
@@ -129,7 +129,7 @@ export function ProfileScreen() {
 
       const { paymentIntent, ephemeralKey, customer } = res.data;
       if (!paymentIntent || !ephemeralKey || !customer) {
-        throw new Error('Invalid response from server');
+        throw new Error(t('billing.badResponse'));
       }
 
       const { error: initError } = await initPaymentSheet({
@@ -159,10 +159,10 @@ export function ProfileScreen() {
       if (meRes.data?.data) {
          updateUser(meRes.data.data);
       }
-      Alert.alert('Success', 'Your subscription was successfully upgraded!');
+      Alert.alert(t('common.success'), t('billing.upgraded'));
     } catch (e: any) {
       if (e?.response?.data?.message === 'EMAIL_NOT_VERIFIED') return Alert.alert(t('auth.verify.title'), t('auth.verify.required'));
-      Alert.alert('Checkout Failed', e.message || 'An error occurred during checkout.');
+      Alert.alert(t('billing.checkoutFailed'), e.message || t('billing.checkoutError'));
     } finally {
       setIsInitializingCheckout(false);
     }
@@ -176,9 +176,9 @@ export function ProfileScreen() {
         {!user && (
           <View className="rounded-3xl p-6  items-center justify-center mt-10" style={{ backgroundColor: colors.card, borderWidth: 1, borderColor: colors.border }}>
             <MaterialCommunityIcons name="account-off-outline" size={64} color={colors.textSecondary} style={{ marginBottom: 16 }} />
-            <Text className="text-xl font-bold mb-2 text-center" style={{ color: colors.text }}>You are Offline</Text>
+            <Text className="text-xl font-bold mb-2 text-center" style={{ color: colors.text }}>{t('profile.offlineTitle')}</Text>
             <Text className="text-sm text-center mb-8 px-4" style={{ color: colors.textSecondary }}>
-              Log in or create an account to sync your inventory, manage your team, and access premium features.
+              {t('profile.offlineBody')}
             </Text>
             
             <TouchableOpacity
@@ -186,10 +186,10 @@ export function ProfileScreen() {
                 useAuthStore.getState().setHasSeenWelcome();
                 useAuthStore.getState().setOffline(false);
               }}
-              className="bg-red-600 rounded-3xl py-4 items-center  flex-row justify-center w-full mb-4"
+              className="bg-primary rounded-3xl py-4 items-center  flex-row justify-center w-full mb-4"
             >
               <MaterialCommunityIcons name="login" size={20} color="white" style={{ marginRight: 8 }} />
-              <Text className="text-white font-bold text-base">Log In</Text>
+              <Text className="text-white font-bold text-base">{t('auth.login')}</Text>
             </TouchableOpacity>
 
             <TouchableOpacity
@@ -197,10 +197,10 @@ export function ProfileScreen() {
                 useAuthStore.getState().setHasSeenWelcome();
                 useAuthStore.getState().setOffline(false);
               }}
-              className="border border-red-600 rounded-3xl py-4 items-center flex-row justify-center w-full"
+              className="border border-theme-error rounded-3xl py-4 items-center flex-row justify-center w-full"
             >
-              <MaterialCommunityIcons name="open-in-new" size={20} color="#E53935" style={{ marginRight: 8 }} />
-              <Text className="text-red-600 font-bold text-base">Create an Account</Text>
+              <MaterialCommunityIcons name="open-in-new" size={20} color={colors.error} style={{ marginRight: 8 }} />
+              <Text className="text-theme-error font-bold text-base">{t('auth.createAccount')}</Text>
             </TouchableOpacity>
           </View>
         )}
@@ -210,9 +210,9 @@ export function ProfileScreen() {
           <>
           <View className="rounded-3xl p-4 " style={{ backgroundColor: colors.card, borderWidth: 1, borderColor: colors.border }}>
             <View className="flex-row items-center justify-between mb-4">
-              <Text className="text-base font-bold" style={{ color: colors.text }}>User Profile</Text>
-              <View className="bg-red-100 px-2 py-1 rounded-md">
-                <Text className="text-xs text-red-600 font-bold">{userAccountType.toUpperCase()} ACCOUNT</Text>
+              <Text className="text-base font-bold" style={{ color: colors.text }}>{t('settings.userProfile')}</Text>
+              <View className="bg-primary-tint px-2 py-1 rounded-md">
+                <Text className="text-xs text-theme-error font-bold">{t(userAccountType === 'individual' ? 'auth.individual' : 'auth.organization')}</Text>
               </View>
             </View>
 
@@ -249,8 +249,8 @@ export function ProfileScreen() {
                  </Text>
                  {!!user.supporter_since && (
                    <View className="flex-row items-center mt-1" testID="supporter-badge">
-                     <MaterialCommunityIcons name="coffee" size={14} color={Colors.primary} style={{ marginRight: 4 }} />
-                     <Text className="text-xs font-bold" style={{ color: Colors.primary }}>{t('support.badge')}</Text>
+                     <MaterialCommunityIcons name="coffee" size={14} color={colors.error} style={{ marginRight: 4 }} />
+                     <Text className="text-xs font-bold" style={{ color: colors.error }}>{t('support.badge')}</Text>
                    </View>
                  )}
               </View>
@@ -263,7 +263,7 @@ export function ProfileScreen() {
               style={{ backgroundColor: Colors.primary, opacity: savingProfile ? 0.6 : 1 }}
             >
               <Text className="text-white font-bold">
-                {savingProfile ? 'Saving...' : 'Save Profile Changes'}
+                {savingProfile ? t('profile.saving') : t('profile.save')}
               </Text>
             </TouchableOpacity>
           </View>
@@ -313,7 +313,7 @@ export function ProfileScreen() {
         {/* Account Logout */}
         <TouchableOpacity
           onPress={handleLogout}
-          className="bg-red-600 rounded-3xl py-4 items-center flex-row justify-center mt-2 mb-4"
+          className="bg-primary rounded-3xl py-4 items-center flex-row justify-center mt-2 mb-4"
         >
           <MaterialCommunityIcons name="logout" size={20} color="white" style={{ marginRight: 8 }} />
           <Text className="text-white font-bold text-base">
@@ -328,7 +328,7 @@ export function ProfileScreen() {
         >
           <MaterialCommunityIcons name="delete-forever" size={20} color="white" style={{ marginRight: 8 }} />
           <Text className="text-white font-bold text-base">
-            Erase Local Data
+            {t('profile.eraseTitle')}
           </Text>
         </TouchableOpacity>
         </>
@@ -337,13 +337,13 @@ export function ProfileScreen() {
 
       <Modal visible={inviteModalVisible} transparent animationType="slide">
         <View className="flex-1 justify-end bg-black/50">
-          <View className="bg-white rounded-t-3xl p-6 shadow-lg pb-10">
-            <Text className="text-xl font-bold mb-2 text-gray-900">Invite Team Member</Text>
-            <Text className="text-gray-500 mb-4">Send a 6-character code via email.</Text>
+          <View className="bg-theme-card rounded-t-3xl p-6 shadow-lg pb-10">
+            <Text className="text-xl font-bold mb-2 text-theme-text">{t('invite.title')}</Text>
+            <Text className="text-theme-textSecondary mb-4">{t('invite.body')}</Text>
             
-            <Text className="text-sm font-bold text-gray-700 mb-1 mt-2">Email Address</Text>
+            <Text className="text-sm font-bold text-theme-text mb-1 mt-2">{t('forms.label.email')}</Text>
             <TextInput
-              className="border border-gray-300 rounded-lg px-4 py-3 mb-4 text-gray-900"
+              className="border border-theme-border rounded-lg px-4 py-3 mb-4 text-theme-text"
               placeholder="colleague@example.com"
               value={inviteEmail}
               onChangeText={setInviteEmail}
@@ -351,26 +351,26 @@ export function ProfileScreen() {
               autoCapitalize="none"
             />
             
-            <Text className="text-sm font-bold text-gray-700 mb-1">Role</Text>
-            <View className="border border-gray-300 rounded-lg mb-6 overflow-hidden">
+            <Text className="text-sm font-bold text-theme-text mb-1">{t('invite.role')}</Text>
+            <View className="border border-theme-border rounded-lg mb-6 overflow-hidden">
               <Picker
                 selectedValue={inviteRole}
                 onValueChange={(itemValue) => setInviteRole(itemValue)}
-                style={{ backgroundColor: 'white', color: '#000' }}
-                dropdownIconColor="#000"
+                style={{ backgroundColor: colors.card, color: colors.text }}
+                dropdownIconColor={colors.text}
               >
-                <Picker.Item label="Member (Standard access)" value="member" />
-                <Picker.Item label="Admin (Can invite others)" value="admin" />
+                <Picker.Item label={t('invite.member')} value="member" />
+                <Picker.Item label={t('invite.admin')} value="admin" />
               </Picker>
             </View>
 
             <View className="flex-row justify-end space-x-2 mt-2">
               <TouchableOpacity onPress={() => setInviteModalVisible(false)} className="px-4 py-3">
-                <Text className="text-gray-500 font-bold">Cancel</Text>
+                <Text className="text-theme-textSecondary font-bold">{t('actions.cancel')}</Text>
               </TouchableOpacity>
-              <TouchableOpacity onPress={handleSendInvite} disabled={sendingInvite} className="bg-red-600 px-6 py-3 rounded-lg flex-row items-center">
+              <TouchableOpacity onPress={handleSendInvite} disabled={sendingInvite} className="bg-primary px-6 py-3 rounded-lg flex-row items-center">
                 {sendingInvite && <ActivityIndicator color="white" size="small" style={{ marginRight: 8 }} />}
-                <Text className="text-white font-bold text-base">Send Invite</Text>
+                <Text className="text-white font-bold text-base">{t('invite.send')}</Text>
               </TouchableOpacity>
             </View>
           </View>

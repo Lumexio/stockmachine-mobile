@@ -18,15 +18,15 @@ export function SuppliersNavigator() {
       <Stack.Screen
         name={NAV_KEYS.SUPPLIER_LIST}
         component={SupplierListScreen}
-        options={{ title: t('tables.suppliers.title', 'Suppliers') }}
+        options={{ title: t('tables.suppliers.title') }}
       />
       <Stack.Screen
         name={NAV_KEYS.SUPPLIER_FORM}
         component={SupplierFormScreen}
         options={({ route }) => ({
           title: route.params?.id
-            ? t('tables.suppliers.edit', 'Edit Supplier')
-            : t('tables.suppliers.create', 'New Supplier'),
+            ? t('tables.suppliers.edit')
+            : t('tables.suppliers.create'),
         })}
       />
     </Stack.Navigator>

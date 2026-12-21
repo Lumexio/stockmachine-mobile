@@ -88,7 +88,7 @@ export function RackFormScreen({ route, navigation }: Props) {
 
   const chipCls = (selected: boolean) =>
     `mr-2 px-3 py-2 rounded-full border ${
-      selected ? '' : 'border-gray-300'
+      selected ? '' : 'border-theme-border'
     }`;
     
   const chipStyles = (selected: boolean) => ({
@@ -103,7 +103,7 @@ export function RackFormScreen({ route, navigation }: Props) {
     <ScrollView className="flex-1" style={{ backgroundColor: colors.background }}>
         {!!formError && (
           <View style={{ backgroundColor: `${Colors.primary}20`, padding: 12, borderRadius: 0, marginBottom: 16, marginTop: 16, marginHorizontal: 16 }}>
-            <Text style={{ color: Colors.primary, fontSize: 14 }}>{formError}</Text>
+            <Text style={{ color: colors.error, fontSize: 14 }}>{formError}</Text>
           </View>
         )}
       <View className="p-4" style={{ gap: 16 }}>
@@ -124,7 +124,7 @@ export function RackFormScreen({ route, navigation }: Props) {
 
         {shelves.length > 0 && (
           <View>
-            <Text className="text-sm text-gray-600 mb-2">
+            <Text className="text-sm text-theme-textSecondary mb-2">
               {t('forms.label.racks.shelve_name')}
             </Text>
             <ScrollView horizontal showsHorizontalScrollIndicator={false}>
@@ -148,7 +148,7 @@ export function RackFormScreen({ route, navigation }: Props) {
         <TouchableOpacity
           onPress={handleSave}
           disabled={saving}
-          className="bg-red-600 rounded-3xl py-4 items-center mt-2"
+          className="bg-primary rounded-3xl py-4 items-center mt-2"
           testID="save-button"
         >
           {saving ? (

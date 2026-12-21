@@ -74,7 +74,9 @@ const ja: Translations = {
       "submit": "パスワードを更新",
       "success": "パスワードを更新しました",
       "wrongCurrent": "現在のパスワードが正しくありません"
-    }
+    },
+    "profile": "プロフィール",
+    "stayOffline": "キャンセル / オフラインのまま"
   },
   "actions": {
     "create": "作成",
@@ -128,7 +130,12 @@ const ja: Translations = {
     "noData": "データが見つかりません",
     "quantity": "数量",
     "notes": "メモ",
-    "optional": "任意"
+    "optional": "任意",
+    "error": "エラー",
+    "success": "完了",
+    "menu": "メニュー",
+    "history": "履歴",
+    "settings": "設定"
   },
   "dashboard": {
     "title": "ダッシュボード",
@@ -263,7 +270,10 @@ const ja: Translations = {
         "email": "Email",
         "phone": "Phone",
         "address": "Address"
-      }
+      },
+      "email": "メールアドレス",
+      "password": "パスワード",
+      "name": "氏名"
     },
     "placeholders": {
       "name": "名前を入力",
@@ -278,7 +288,8 @@ const ja: Translations = {
       "email": "Enter email",
       "phone": "Enter phone",
       "address": "Enter address",
-      "barcode": "バーコードをスキャンまたは入力"
+      "barcode": "バーコードをスキャンまたは入力",
+      "supplier": "仕入先を選択"
     },
     "validation": {
       "required": "この項目は必須です"
@@ -299,6 +310,21 @@ const ja: Translations = {
       "category": "カテゴリー",
       "rack": "ラック",
       "shelf": "棚"
+    },
+    "operations": {
+      "entry": "入庫",
+      "withdrawal": "出庫",
+      "create": "作成",
+      "update": "更新",
+      "delete": "削除"
+    },
+    "entities": {
+      "product": "商品",
+      "category": "カテゴリー",
+      "shelf": "棚",
+      "rack": "ラック",
+      "supplier": "サプライヤー",
+      "status": "ステータス"
     }
   },
   "settings": {
@@ -326,7 +352,13 @@ const ja: Translations = {
     "snapshotExported": "エクスポート済み",
     "snapshotTooLarge": "サイズが大きすぎます",
     "snapshotImported": "インポート済み",
-    "colorSchemes": "カラースキーム"
+    "colorSchemes": "カラースキーム",
+    "updates": "アップデート",
+    "darkMode": "ダークモード",
+    "lightSchemes": "ライトテーマ",
+    "darkSchemes": "ダークテーマ",
+    "storage": "保存先",
+    "checkUpdates": "アップデートを確認"
   },
   "welcome": {
     "title": "STOCKMACHINEへようこそ",
@@ -347,7 +379,11 @@ const ja: Translations = {
   },
   "billing": {
     "planOnWeb": "{{plan}} プラン · プランと支払いは Web で管理",
-    "opensBrowser": "ブラウザで StockMachine の Web アプリを開きます"
+    "opensBrowser": "ブラウザで StockMachine の Web アプリを開きます",
+    "upgraded": "サブスクリプションをアップグレードしました。",
+    "checkoutFailed": "決済に失敗しました",
+    "checkoutError": "決済中に問題が発生しました。",
+    "badResponse": "サーバーから予期しない応答がありました。"
   },
   "team": {
     "invite": "メンバーを招待"
@@ -355,6 +391,79 @@ const ja: Translations = {
   "support": {
     "badge": "サポーター",
     "buyCoffee": "開発者にコーヒーをおごる"
+  },
+  "location": {
+    "label": "拠点",
+    "global": "全体",
+    "allLocations": "全体（すべての拠点）",
+    "select": "拠点を選択",
+    "createNew": "新しい拠点を作成",
+    "new": "新しい拠点",
+    "name": "拠点名",
+    "offlineLimit": "オフラインでは拠点は1つまでです。",
+    "createFailed": "拠点を作成できませんでした。"
+  },
+  "onboarding": {
+    "title": "データ同期",
+    "intro": "無料プランでは、カタログを端末間で同期する場所を選べます：",
+    "serverBody": "当社のサーバーに保存されます。無料プランの容量制限があります。",
+    "driveBody": "ご自身のDriveに同期します。",
+    "driveUnlimited": "容量無制限。",
+    "recommended": "（推奨）",
+    "driveOnWeb": "Google Driveとの同期はWebアプリ（stockmachine.online）で設定します。そこでサインインして許可し、同期してください。"
+  },
+  "invite": {
+    "haveCode": "招待コードをお持ちですか？",
+    "acceptTitle": "招待を承認",
+    "enterCode": "6文字のコードを入力してください。",
+    "code": "招待コード",
+    "verify": "確認",
+    "invitedTo": "{{org}}に招待されました！",
+    "invalid": "招待コードが無効です",
+    "title": "チームメンバーを招待",
+    "body": "6文字のコードをメールで送信します。",
+    "role": "役割",
+    "member": "メンバー（標準アクセス）",
+    "admin": "管理者（他の人を招待可能）",
+    "send": "招待を送信",
+    "sent": "招待を送信しました。",
+    "sendFailed": "招待を送信できませんでした。"
+  },
+  "offlineData": {
+    "title": "未保存のオフラインデータ",
+    "loginBody": "ログインするとオフラインで保存したデータが置き換えられます。先にJSONバックアップを書き出しますか？",
+    "registerBody": "登録するとオフラインで保存したデータが置き換えられます。先にJSONバックアップを書き出しますか？",
+    "export": "バックアップを書き出す (.json)",
+    "exporting": "書き出し中…",
+    "discardLogin": "破棄してログイン",
+    "discardRegister": "破棄して登録",
+    "exported": "バックアップを保存しました：{{path}}"
+  },
+  "profile": {
+    "offlineTitle": "オフラインです",
+    "offlineBody": "ログインまたはアカウントを作成すると、在庫の同期、チーム管理、有料機能が使えます。",
+    "saving": "保存中…",
+    "save": "プロフィールを保存",
+    "updatedLocal": "この端末のプロフィールを更新しました。",
+    "updated": "プロフィールを更新しました。",
+    "updateFailed": "プロフィールを更新できませんでした。",
+    "eraseTitle": "ローカルデータを消去",
+    "eraseBody": "この端末に保存されたすべてのデータを消去しますか？元に戻せません。",
+    "eraseConfirm": "消去"
+  },
+  "products": {
+    "limitTitle": "プランの上限に達しました",
+    "limitBody": "ご利用プランの商品数の上限に達しました。追加するにはアップグレードしてください。"
+  },
+  "updates": {
+    "notice": "お知らせ",
+    "androidOnly": "アプリ内アップデートはAndroidのみ対応しています。",
+    "availableTitle": "アップデートがあります",
+    "availableBody": "バージョン{{version}}が利用可能です。ダウンロードしてインストールしますか？",
+    "download": "ダウンロード",
+    "upToDateTitle": "最新です",
+    "upToDateBody": "最新バージョンをお使いです。",
+    "failed": "アップデートを確認できませんでした。"
   }
 };
 

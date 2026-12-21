@@ -4,8 +4,10 @@ import { MaterialCommunityIcons } from '@expo/vector-icons';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useAuthStore } from '@store/auth-store';
 import { useThemeStore } from '@store/theme-store';
+import { useTranslation } from 'react-i18next';
 
 export function OnboardingConfigModal() {
+  const { t } = useTranslation();
   const [visible, setVisible] = useState(false);
   const { isAuthenticated, isOffline, user } = useAuthStore();
   const colors = useThemeStore((s) => s.colors);
@@ -34,7 +36,7 @@ export function OnboardingConfigModal() {
     if (type === 'gdrive') {
       Alert.alert(
         'Google Drive',
-        'Google Drive sync is managed via the Web Dashboard (stockmachine.online). Please log in there to authorize and perform cloud sync operations.'
+        t('onboarding.driveOnWeb')
       );
     }
   };
@@ -46,12 +48,12 @@ export function OnboardingConfigModal() {
       <View style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.5)', justifyContent: 'center', padding: 20 }}>
         <View style={{ backgroundColor: colors.card, borderRadius: 0, padding: 20 }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 16 }}>
-            <MaterialCommunityIcons name="cloud-sync" size={24} color="#E53935" style={{ marginRight: 8 }} />
-            <Text style={{ fontSize: 20, fontWeight: 'bold', color: colors.text }}>Data Sync Configuration</Text>
+            <MaterialCommunityIcons name="cloud-sync" size={24} color={colors.error} style={{ marginRight: 8 }} />
+            <Text style={{ fontSize: 20, fontWeight: 'bold', color: colors.text }}>{t('onboarding.title')}</Text>
           </View>
           
           <Text style={{ color: colors.textSecondary, marginBottom: 20 }}>
-            As a free user, you can choose where to securely sync your catalog across devices:
+            {t('onboarding.intro')}
           </Text>
 
           <TouchableOpacity
@@ -63,20 +65,20 @@ export function OnboardingConfigModal() {
               <Text style={{ fontSize: 16, fontWeight: 'bold', color: colors.text }}>Comet Server</Text>
             </View>
             <Text style={{ color: colors.textSecondary }}>
-              Data is stored on our managed servers. Strict freemium storage limits apply.
+              {t('onboarding.serverBody')}
             </Text>
           </TouchableOpacity>
 
           <TouchableOpacity
-            style={{ borderWidth: 2, borderColor: '#E53935', borderRadius: 0, padding: 16 }}
+            style={{ borderWidth: 2, borderColor: colors.error, borderRadius: 0, padding: 16 }}
             onPress={() => selectStorage('gdrive')}
           >
             <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 8 }}>
-              <MaterialCommunityIcons name="google-drive" size={24} color="#E53935" style={{ marginRight: 8 }} />
-              <Text style={{ fontSize: 16, fontWeight: 'bold', color: '#E53935' }}>Google Drive</Text>
+              <MaterialCommunityIcons name="google-drive" size={24} color={colors.error} style={{ marginRight: 8 }} />
+              <Text style={{ fontSize: 16, fontWeight: 'bold', color: colors.error }}>Google Drive</Text>
             </View>
             <Text style={{ color: colors.textSecondary }}>
-              Sync to your personal Drive. <Text style={{ color: '#E53935', fontWeight: 'bold' }}>Unlimited capacity.</Text> (Recommended)
+              {t('onboarding.driveBody')} <Text style={{ color: colors.error, fontWeight: 'bold' }}>{t('onboarding.driveUnlimited')}</Text> {t('onboarding.recommended')}
             </Text>
           </TouchableOpacity>
         </View>
