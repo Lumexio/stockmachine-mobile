@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
 import { View, Text, TextInput, TouchableOpacity, ActivityIndicator } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import { apiClient } from '@api/axios-client';
+import * as SecureStore from 'expo-secure-store';
+import { apiClient, ACCESS_TOKEN_KEY, REFRESH_TOKEN_KEY } from '@api/axios-client';
 import { useThemeStore } from '@store/theme-store';
 import { Colors } from '@constants/theme';
 
@@ -32,7 +33,13 @@ export function ChangePasswordForm() {
 
     setSaving(true);
     try {
-      await apiClient.post('/auth/change-password', { currentPassword: current, newPassword: next });
+      const res = await apiClient.post('/auth/change-password', { currentPassword: current, newPassword: next });
+      // The server signs out every other session and hands this device a new pair.
+      const tokens = res?.data?.data;
+      if (tokens?.access_token && tokens?.refresh_token) {
+        await SecureStore.setItemAsync(ACCESS_TOKEN_KEY, tokens.access_token);
+        await SecureStore.setItemAsync(REFRESH_TOKEN_KEY, tokens.refresh_token);
+      }
       setCurrent('');
       setNext('');
       setConfirm('');
