@@ -1,16 +1,10 @@
 import React, { useCallback, useEffect } from 'react';
-import {
-  View,
-  Text,
-  ScrollView,
-  ActivityIndicator,
-  RefreshControl,
-} from 'react-native';
+import { View, ScrollView, ActivityIndicator, RefreshControl } from 'react-native';
+import { Text } from '@/components/AppText';
 import { useTranslation } from 'react-i18next';
 import { useDashboardStore } from '../store/dashboard-store';
 import { KpiCard } from '../components/KpiCard';
 import { MovementsChart } from '../components/MovementsChart';
-import { Colors } from '@constants/theme';
 import { useThemeStore } from '@store/theme-store';
 import { useAuthStore } from '@store/auth-store';
 import { NAV_KEYS } from '@constants/nav-keys';
@@ -40,7 +34,7 @@ export function DashboardScreen() {
   if (loading && summary === null) {
     return (
       <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.background }}>
-        <ActivityIndicator size="large" color={Colors.primary} />
+        <ActivityIndicator size="large" color={colors.error} />
       </View>
     );
   }
@@ -64,9 +58,9 @@ export function DashboardScreen() {
             value={summary?.total_stock ?? 0}
           />
           <KpiCard
-            label="Total Value"
+            label={t('dashboard.totalValue')}
             value={`$${(summary?.total_value ?? 0).toFixed(2)}`}
-            accent="#4CAF50"
+            accent={colors.success}
           />
           <KpiCard
             label={t('dashboard.lowStock')}
@@ -78,7 +72,7 @@ export function DashboardScreen() {
               });
             }}
             accent={
-              (summary?.low_stock_count ?? 0) > 0 ? '#FF5722' : Colors.primary
+              (summary?.low_stock_count ?? 0) > 0 ? colors.warning : colors.text
             }
           />
           <KpiCard
@@ -86,14 +80,14 @@ export function DashboardScreen() {
             value={summary?.movements_today ?? 0}
           />
           <KpiCard
-            label="Total Entries"
+            label={t('dashboard.totalEntries')}
             value={totalEntries}
-            accent="#2196F3"
+            accent={colors.info}
           />
           <KpiCard
-            label="Total Withdrawals"
+            label={t('dashboard.totalWithdrawals')}
             value={totalWithdrawals}
-            accent="#F44336"
+            accent={colors.error}
           />
         </View>
       </View>

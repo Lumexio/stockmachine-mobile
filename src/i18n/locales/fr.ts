@@ -74,7 +74,9 @@ const fr: Translations = {
       "submit": "Mettre à jour le mot de passe",
       "success": "Mot de passe mis à jour",
       "wrongCurrent": "Le mot de passe actuel est incorrect"
-    }
+    },
+    "profile": "Profil",
+    "stayOffline": "Annuler / rester hors ligne"
   },
   "actions": {
     "create": "Créer",
@@ -128,7 +130,12 @@ const fr: Translations = {
     "noData": "Aucune donnée trouvée",
     "quantity": "Quantité",
     "notes": "Notes",
-    "optional": "optionnel"
+    "optional": "optionnel",
+    "error": "Erreur",
+    "success": "Terminé",
+    "menu": "Menu",
+    "history": "Historique",
+    "settings": "Paramètres"
   },
   "dashboard": {
     "title": "Tableau de bord",
@@ -263,7 +270,10 @@ const fr: Translations = {
         "email": "Email",
         "phone": "Phone",
         "address": "Address"
-      }
+      },
+      "email": "Adresse e-mail",
+      "password": "Mot de passe",
+      "name": "Nom complet"
     },
     "placeholders": {
       "name": "Entrez le nom",
@@ -278,7 +288,8 @@ const fr: Translations = {
       "email": "Enter email",
       "phone": "Enter phone",
       "address": "Enter address",
-      "barcode": "Scanner ou entrer le code-barres"
+      "barcode": "Scanner ou entrer le code-barres",
+      "supplier": "Choisir un fournisseur"
     },
     "validation": {
       "required": "Ce champ est obligatoire"
@@ -299,6 +310,21 @@ const fr: Translations = {
       "category": "Catégories",
       "rack": "Étagères",
       "shelf": "Rayons"
+    },
+    "operations": {
+      "entry": "Entrée",
+      "withdrawal": "Sortie",
+      "create": "Créé",
+      "update": "Modifié",
+      "delete": "Supprimé"
+    },
+    "entities": {
+      "product": "Produit",
+      "category": "Catégorie",
+      "shelf": "Rayon",
+      "rack": "Étagère",
+      "supplier": "Fournisseur",
+      "status": "Statut"
     }
   },
   "settings": {
@@ -326,7 +352,13 @@ const fr: Translations = {
     "snapshotExported": "Exporté",
     "snapshotTooLarge": "Trop volumineux",
     "snapshotImported": "Importé",
-    "colorSchemes": "Schémas de Couleurs"
+    "colorSchemes": "Schémas de Couleurs",
+    "updates": "Mises à jour",
+    "darkMode": "Mode sombre",
+    "lightSchemes": "Thèmes clairs",
+    "darkSchemes": "Thèmes sombres",
+    "storage": "Stockage",
+    "checkUpdates": "Rechercher des mises à jour"
   },
   "welcome": {
     "title": "Bienvenue dans STOCKMACHINE",
@@ -347,7 +379,11 @@ const fr: Translations = {
   },
   "billing": {
     "planOnWeb": "Plan {{plan}} · Gérer le plan et la facturation sur le web",
-    "opensBrowser": "Ouvre l'application web StockMachine dans votre navigateur"
+    "opensBrowser": "Ouvre l'application web StockMachine dans votre navigateur",
+    "upgraded": "Votre abonnement a été mis à niveau.",
+    "checkoutFailed": "Échec du paiement",
+    "checkoutError": "Un problème est survenu pendant le paiement.",
+    "badResponse": "Le serveur a renvoyé une réponse inattendue."
   },
   "team": {
     "invite": "Inviter un membre"
@@ -355,6 +391,79 @@ const fr: Translations = {
   "support": {
     "badge": "Supporter",
     "buyCoffee": "Offrir un café au développeur"
+  },
+  "location": {
+    "label": "Site",
+    "global": "Global",
+    "allLocations": "Global (tous les sites)",
+    "select": "Choisir un site",
+    "createNew": "Créer un site",
+    "new": "Nouveau site",
+    "name": "Nom du site",
+    "offlineLimit": "Hors ligne, vous êtes limité à 1 site.",
+    "createFailed": "Impossible de créer le site."
+  },
+  "onboarding": {
+    "title": "Synchronisation des données",
+    "intro": "Avec l’offre gratuite, choisissez où votre catalogue se synchronise entre vos appareils :",
+    "serverBody": "Stocké sur nos serveurs. Les limites de l’offre gratuite s’appliquent.",
+    "driveBody": "Synchronisez avec votre propre Drive.",
+    "driveUnlimited": "Capacité illimitée.",
+    "recommended": "(Recommandé)",
+    "driveOnWeb": "La synchronisation Google Drive se configure dans l’application web (stockmachine.online). Connectez-vous-y pour l’autoriser et synchroniser."
+  },
+  "invite": {
+    "haveCode": "Vous avez un code d’invitation ?",
+    "acceptTitle": "Accepter l’invitation",
+    "enterCode": "Saisissez votre code à 6 caractères.",
+    "code": "Code d’invitation",
+    "verify": "Vérifier",
+    "invitedTo": "Invitation à {{org}} !",
+    "invalid": "Code d’invitation non valide",
+    "title": "Inviter un membre de l’équipe",
+    "body": "Nous lui envoyons un code à 6 caractères par e-mail.",
+    "role": "Rôle",
+    "member": "Membre (accès standard)",
+    "admin": "Administrateur (peut inviter)",
+    "send": "Envoyer l’invitation",
+    "sent": "Invitation envoyée.",
+    "sendFailed": "Impossible d’envoyer l’invitation."
+  },
+  "offlineData": {
+    "title": "Données hors ligne non enregistrées",
+    "loginBody": "La connexion remplace les données enregistrées hors ligne. Exporter d’abord une sauvegarde JSON ?",
+    "registerBody": "L’inscription remplace les données enregistrées hors ligne. Exporter d’abord une sauvegarde JSON ?",
+    "export": "Exporter la sauvegarde (.json)",
+    "exporting": "Exportation…",
+    "discardLogin": "Ignorer et se connecter",
+    "discardRegister": "Ignorer et s’inscrire",
+    "exported": "Sauvegarde enregistrée dans {{path}}"
+  },
+  "profile": {
+    "offlineTitle": "Vous êtes hors ligne",
+    "offlineBody": "Connectez-vous ou créez un compte pour synchroniser votre inventaire, gérer votre équipe et utiliser les fonctions payantes.",
+    "saving": "Enregistrement…",
+    "save": "Enregistrer le profil",
+    "updatedLocal": "Profil mis à jour sur cet appareil.",
+    "updated": "Profil mis à jour.",
+    "updateFailed": "Impossible de mettre à jour le profil.",
+    "eraseTitle": "Effacer les données locales",
+    "eraseBody": "Effacer toutes les données de cet appareil ? Cette action est irréversible.",
+    "eraseConfirm": "Effacer"
+  },
+  "products": {
+    "limitTitle": "Limite de l’offre atteinte",
+    "limitBody": "Vous avez atteint la limite de produits de votre offre. Passez à une offre supérieure pour en ajouter."
+  },
+  "updates": {
+    "notice": "Information",
+    "androidOnly": "Les mises à jour intégrées ne sont disponibles que sur Android.",
+    "availableTitle": "Mise à jour disponible",
+    "availableBody": "La version {{version}} est disponible. La télécharger et l’installer ?",
+    "download": "Télécharger",
+    "upToDateTitle": "À jour",
+    "upToDateBody": "Vous avez la dernière version.",
+    "failed": "Impossible de rechercher des mises à jour."
   }
 };
 

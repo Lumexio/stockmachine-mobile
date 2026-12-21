@@ -1,13 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import {
-  View,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  ScrollView,
-  ActivityIndicator,
-  Alert,
-} from 'react-native';
+import { View, TouchableOpacity, ScrollView, ActivityIndicator, Alert } from 'react-native';
+import { Text, TextInput } from '@/components/AppText';
 import { useTranslation } from 'react-i18next';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useThemeStore } from '@store/theme-store';
@@ -70,7 +63,7 @@ export function ShelfFormScreen({ route, navigation }: Props) {
     <ScrollView className="flex-1" style={{ backgroundColor: colors.background }}>
         {!!formError && (
           <View style={{ backgroundColor: `${Colors.primary}20`, padding: 12, borderRadius: 0, marginBottom: 16, marginTop: 16, marginHorizontal: 16 }}>
-            <Text style={{ color: Colors.primary, fontSize: 14 }}>{formError}</Text>
+            <Text style={{ color: colors.error, fontSize: 14 }}>{formError}</Text>
           </View>
         )}
       <View className="p-4" style={{ gap: 16 }}>
@@ -92,7 +85,7 @@ export function ShelfFormScreen({ route, navigation }: Props) {
         <TouchableOpacity
           onPress={handleSave}
           disabled={saving}
-          className="bg-red-600 rounded-3xl py-4 items-center mt-2"
+          className="bg-primary rounded-3xl py-4 items-center mt-2"
           testID="save-button"
         >
           {saving ? (

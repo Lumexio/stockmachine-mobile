@@ -1,12 +1,6 @@
 import React, { useCallback, useEffect } from 'react';
-import {
-  View,
-  Text,
-  FlatList,
-  TouchableOpacity,
-  RefreshControl,
-  Alert,
-} from 'react-native';
+import { View, FlatList, TouchableOpacity, RefreshControl, Alert } from 'react-native';
+import { Text } from '@/components/AppText';
 import { useTranslation } from 'react-i18next';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useThemeStore } from '@store/theme-store';
@@ -56,7 +50,7 @@ export function SupplierListScreen({ navigation }: Props) {
         contentContainerStyle={{ padding: 16, paddingBottom: 80 }}
         ListEmptyComponent={
           !loading ? (
-            <Text className="text-center text-gray-400 mt-12">
+            <Text className="text-center text-theme-textSecondary mt-12">
               {t('common.noData')}
             </Text>
           ) : null
@@ -88,17 +82,17 @@ export function SupplierListScreen({ navigation }: Props) {
                 onPress={() =>
                   navigation.navigate(NAV_KEYS.SUPPLIER_FORM, { id: item.id })
                 }
-                className="px-3 py-1 border border-red-600 rounded-lg"
+                className="px-3 py-1 border border-theme-error rounded-lg"
               >
-                <Text className="text-red-600 text-sm">
+                <Text className="text-theme-error text-sm">
                   {t('actions.edit')}
                 </Text>
               </TouchableOpacity>
               <TouchableOpacity
                 onPress={() => handleDelete(item.id)}
-                className="px-3 py-1 bg-red-50 border border-red-200 rounded-lg"
+                className="px-3 py-1 bg-primary-tint border border-theme-error rounded-lg"
               >
-                <Text className="text-red-600 text-sm">
+                <Text className="text-theme-error text-sm">
                   {t('actions.delete')}
                 </Text>
               </TouchableOpacity>
@@ -110,12 +104,12 @@ export function SupplierListScreen({ navigation }: Props) {
       <TouchableOpacity
         onPress={() => {
           if (!currentLocationId) {
-            import('react-native').then(rn => rn.Alert.alert('Error', t('messages.error.noLocation') || 'Please create or select a location first.'));
+            import('react-native').then(rn => rn.Alert.alert(t('common.error'), t('messages.error.noLocation') || 'Please create or select a location first.'));
             return;
           }
           navigation.navigate(NAV_KEYS.SUPPLIER_FORM, {})
         }}
-        className="absolute bottom-6 right-6 bg-red-600 w-14 h-14 rounded-full items-center justify-center shadow-lg"
+        className="absolute bottom-6 right-6 bg-primary w-14 h-14 rounded-full items-center justify-center shadow-lg"
         testID="add-supplier-button"
       >
         <Text
