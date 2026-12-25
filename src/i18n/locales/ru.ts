@@ -470,7 +470,15 @@ const ru: Translations = {
     "torch": "Фонарик",
     "notFoundTitle": "Нет товара с этим штрихкодом",
     "notFoundBody": "{{code}} нет в этой локации. Создать товар с этим кодом?",
-    "create": "Создать товар"
+    "create": "Создать товар",
+    "openSettings": "Открыть настройки"
+  },
+  "labels": {
+    "showQr": "QR-код",
+    "print": "Печать / Сохранить в PDF",
+    "printMany": "Печать этикеток",
+    "selectAll": "Выбрать все",
+    "printCount": "Печать этикеток: {{count}}"
   }
 };
 

@@ -16,9 +16,15 @@ jest.mock('expo-camera', () => ({
 }));
 jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
 
-const mockProducts = [{ id: 7, name: 'Bolt', quantity: 3, min_stock: 1, barcode: '7501031311309' }];
+const mockProducts = [
+  { id: 7, name: 'Bolt', quantity: 3, min_stock: 1, barcode: '7501031311309' },
+  { id: 8, name: 'Nut', quantity: 9, min_stock: 1, barcode: null },
+];
+const mockUpdate = jest.fn(async () => undefined);
+const mockPrintAsync = jest.fn(async () => undefined);
+jest.mock('expo-print', () => ({ printAsync: (...args: unknown[]) => mockPrintAsync(...args) }));
 jest.mock('../store/products-store', () => ({
-  useProductsStore: () => ({ products: mockProducts, loading: false, error: null, fetchAll: jest.fn() }),
+  useProductsStore: () => ({ products: mockProducts, loading: false, error: null, fetchAll: jest.fn(), update: mockUpdate }),
 }));
 jest.mock('@store/auth-store', () => ({
   useAuthStore: (select: (s: object) => unknown) => select({ currentLocationId: 1, user: { organization: { plan_id: 'free' } } }),
@@ -73,5 +79,24 @@ describe('scan to act on the product list', () => {
     const buttons = alert.mock.calls[0][2] as Array<{ text: string; onPress?: () => void }>;
     await act(async () => buttons.find((b) => b.text === 'scan.create')!.onPress!());
     expect(navigation.navigate).toHaveBeenCalledWith(NAV_KEYS.PRODUCT_FORM, { barcode: '0000000000000' });
+  });
+});
+
+describe('printing labels from the product list', () => {
+  const navigation = { navigate: jest.fn(), setOptions: jest.fn() };
+
+  it('prints a sheet for the picked products, giving a code to the one without a barcode', async () => {
+    await render(<ProductListScreen navigation={navigation as never} route={{ params: undefined } as never} />);
+    await fireEvent.press(screen.getByTestId('labels-mode-button'));
+    await fireEvent.press(screen.getByTestId('labels-select-all'));
+    await fireEvent.press(screen.getByTestId('labels-print'));
+
+    expect(navigation.navigate).not.toHaveBeenCalled();
+    expect(mockUpdate).toHaveBeenCalledTimes(1);
+    expect(mockUpdate).toHaveBeenCalledWith(8, { barcode: expect.stringMatching(/^SM-/) });
+    const { html } = (mockPrintAsync.mock.calls[0] as unknown as [{ html: string }])[0];
+    expect(html.match(/class="label"/g)).toHaveLength(2);
+    expect(html).toContain('7501031311309');
+    expect(html).toContain('Nut');
   });
 });
