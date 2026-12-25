@@ -1,9 +1,8 @@
 import React, { useEffect, useState } from 'react';
-import { View, TouchableOpacity, ScrollView, ActivityIndicator, Alert, Modal } from 'react-native';
+import { View, TouchableOpacity, ScrollView, ActivityIndicator, Alert } from 'react-native';
 import { Text, TextInput } from '@/components/AppText';
 import { Picker } from '@react-native-picker/picker';
 import { useTranslation } from 'react-i18next';
-import { CameraView, useCameraPermissions } from 'expo-camera';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useThemeStore } from '@store/theme-store';
@@ -12,6 +11,7 @@ import { useProductsStore } from '../store/products-store';
 import { apiClient } from '@api/axios-client';
 import { NAV_KEYS } from '@constants/nav-keys';
 import type { ProductsStackParamList } from '../types';
+import { BarcodeScanner } from '../components/BarcodeScanner';
 
 type Props = NativeStackScreenProps<
   ProductsStackParamList,
@@ -26,12 +26,13 @@ interface SelectOption {
 export function ProductFormScreen({ route, navigation }: Props) {
   const { t } = useTranslation();
   const { colors } = useThemeStore();
-  const { id } = route.params;
+  // barcode: a code scanned on the product list that matched no product.
+  const { id, barcode: scannedBarcode } = route.params;
   const isEdit = id !== undefined;
   const { selectedProduct, create, update, fetchById } = useProductsStore();
 
   const [name, setName] = useState('');
-  const [barcode, setBarcode] = useState('');
+  const [barcode, setBarcode] = useState(scannedBarcode ?? '');
   const [description, setDescription] = useState('');
   const [quantity, setQuantity] = useState('0');
   const [costPrice, setCostPrice] = useState('0');
@@ -46,8 +47,6 @@ export function ProductFormScreen({ route, navigation }: Props) {
   const [formError, setFormError] = useState('');
 
   const [showScanner, setShowScanner] = useState(false);
-  const [torchEnabled, setTorchEnabled] = useState(false);
-  const [permission, requestPermission] = useCameraPermissions();
 
   const [categories, setCategories] = useState<SelectOption[]>([]);
   const [shelves, setShelves] = useState<SelectOption[]>([]);
@@ -120,25 +119,6 @@ export function ProductFormScreen({ route, navigation }: Props) {
     });
     return unsubscribe;
   }, [navigation, name, saving, t]);
-
-  const openScanner = async () => {
-    if (!permission?.granted) {
-      const { granted } = await requestPermission();
-      if (!granted) {
-        Alert.alert(
-          t('messages.error.permissionRequired'),
-          t('messages.error.cameraPermission')
-        );
-        return;
-      }
-    }
-    setShowScanner(true);
-  };
-
-  const handleBarCodeScanned = ({ data }: { data: string }) => {
-    setBarcode(data);
-    setShowScanner(false);
-  };
 
   const handleSave = async () => {
     if (!name.trim()) {
@@ -232,7 +212,8 @@ export function ProductFormScreen({ route, navigation }: Props) {
               testID="barcode-input"
             />
             <TouchableOpacity 
-              onPress={openScanner}
+              onPress={() => setShowScanner(true)}
+              accessibilityLabel={t('scan.action')}
               className="p-3 rounded-full" 
               style={{ backgroundColor: Colors.primary }}>
               <MaterialCommunityIcons name="barcode-scan" size={24} color="#FFF" />
@@ -450,29 +431,11 @@ export function ProductFormScreen({ route, navigation }: Props) {
         </View>
         )}
 
-        <Modal visible={showScanner} animationType="slide" onRequestClose={() => setShowScanner(false)}>
-          <View style={{ flex: 1, backgroundColor: 'black' }}>
-            <CameraView 
-              style={{ flex: 1 }} 
-              facing="back"
-              enableTorch={torchEnabled}
-              onBarcodeScanned={handleBarCodeScanned}
-            />
-            <View style={{ position: 'absolute', top: 50, right: 20, flexDirection: 'row', gap: 16 }}>
-              <TouchableOpacity onPress={() => setTorchEnabled(!torchEnabled)} style={{ padding: 12, backgroundColor: 'rgba(0,0,0,0.5)', borderRadius: 24 }}>
-                <MaterialCommunityIcons name={torchEnabled ? 'flashlight-off' : 'flashlight'} size={24} color="#FFF" />
-              </TouchableOpacity>
-              <TouchableOpacity onPress={() => setShowScanner(false)} style={{ padding: 12, backgroundColor: 'rgba(0,0,0,0.5)', borderRadius: 24 }}>
-                <MaterialCommunityIcons name="close" size={24} color="#FFF" />
-              </TouchableOpacity>
-            </View>
-            <View style={{ position: 'absolute', bottom: 50, width: '100%', alignItems: 'center' }}>
-              <Text style={{ color: 'white', backgroundColor: 'rgba(0,0,0,0.5)', padding: 12, borderRadius: 0 }}>
-                {t('messages.info.pointCamera')}
-              </Text>
-            </View>
-          </View>
-        </Modal>
+        <BarcodeScanner
+          visible={showScanner}
+          onClose={() => setShowScanner(false)}
+          onScanned={(code) => { setBarcode(code); setShowScanner(false); }}
+        />
     </View>
   );
 }

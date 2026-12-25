@@ -61,6 +61,17 @@ describe('ProductFormScreen', () => {
     expect(screen.getByTestId('barcode-input')).toBeTruthy();
   });
 
+  it('starts with the barcode scanned on the product list', async () => {
+    const props = { route: { params: { barcode: '7501031311309' } }, navigation: { goBack: jest.fn(), navigate: jest.fn(), setOptions: jest.fn(), addListener: jest.fn(() => jest.fn()) } } as any;
+    await render(
+      <NavigationContainer>
+        <ProductFormScreen {...props} />
+      </NavigationContainer>
+    );
+
+    expect(screen.getByTestId('barcode-input').props.value).toBe('7501031311309');
+  });
+
   it('saves minimum stock 0 and decimal quantities as entered (F-010)', async () => {
     const props = { route: { params: {} }, navigation: { goBack: jest.fn(), navigate: jest.fn(), setOptions: jest.fn(), addListener: jest.fn(() => jest.fn()) } } as any;
     await render(
