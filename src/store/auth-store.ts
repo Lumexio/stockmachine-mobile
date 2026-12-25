@@ -180,9 +180,11 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     await storeTokens(data.access_token, data.refresh_token);
     await AsyncStorage.setItem(IS_OFFLINE_KEY, 'false');
     claimAccountData(data.user.id);
-    set({ user: data.user, isAuthenticated: true, isOffline: false });
+    set({ user: data.user, isOffline: false });
     await get().processPendingInvite(data.access_token);
     await get().fetchLocations();
+    // Only now: the main screens must not render with an empty location list, which opened "create a location".
+    set({ isAuthenticated: true });
   },
 
   register: async (dto) => {
@@ -201,9 +203,11 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     await storeTokens(data.access_token, data.refresh_token);
     await AsyncStorage.setItem(IS_OFFLINE_KEY, 'false');
     claimAccountData(data.user.id);
-    set({ user: data.user, isAuthenticated: true, isOffline: false });
+    set({ user: data.user, isOffline: false });
     await get().processPendingInvite(data.access_token);
     await get().fetchLocations();
+    // Only now: the main screens must not render with an empty location list, which opened "create a location".
+    set({ isAuthenticated: true });
   },
 
   logout: async () => {
@@ -264,8 +268,9 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     try {
       // apiClient refreshes an expired access token; only a refresh the server rejects ends the session.
       const { data } = await apiClient.get('/auth/me');
-      set({ user: data.data, isAuthenticated: true, isOffline: false });
+      set({ user: data.data, isOffline: false });
       await get().fetchLocations();
+      set({ isAuthenticated: true });
     } catch {
       // Network unavailable — remain unauthenticated until next online check
     }
