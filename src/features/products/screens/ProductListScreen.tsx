@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { View, FlatList, TouchableOpacity, RefreshControl } from 'react-native';
+import { View, FlatList, TouchableOpacity, RefreshControl, Alert } from 'react-native';
+import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { Text, TextInput } from '@/components/AppText';
 import { useTranslation } from 'react-i18next';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
@@ -8,6 +9,7 @@ import { useAuthStore } from '@store/auth-store';
 import { useProductsStore } from '../store/products-store';
 import { NAV_KEYS } from '@constants/nav-keys';
 import type { ProductsStackParamList } from '../types';
+import { BarcodeScanner } from '../components/BarcodeScanner';
 
 type Props = NativeStackScreenProps<
   ProductsStackParamList,
@@ -21,6 +23,7 @@ export function ProductListScreen({ navigation, route }: Props) {
   const currentLocationId = useAuthStore(s => s.currentLocationId);
   const user = useAuthStore(s => s.user);
   const [search, setSearch] = useState('');
+  const [scanning, setScanning] = useState(false);
 
   const filterMode = route.params?.filter;
 
@@ -43,6 +46,33 @@ export function ProductListScreen({ navigation, route }: Props) {
   const onRefresh = useCallback(() => {
     fetchAll();
   }, [fetchAll]);
+
+  /** New product, with the same location and plan checks as the + button; barcode comes from a scan. */
+  const startCreate = (barcode?: string) => {
+    if (!currentLocationId) {
+      Alert.alert(t('common.error'), t('messages.error.noLocation'));
+      return;
+    }
+    if (itemsLimitReached) {
+      Alert.alert(t('products.limitTitle'), t('products.limitBody'));
+      return;
+    }
+    navigation.navigate(NAV_KEYS.PRODUCT_FORM, barcode ? { barcode } : {});
+  };
+
+  // Matches the products already on the phone, so scanning works offline.
+  const onScanned = (code: string) => {
+    setScanning(false);
+    const match = products.find((p) => p.barcode?.trim() === code);
+    if (match) {
+      navigation.navigate(NAV_KEYS.PRODUCT_DETAIL, { id: match.id });
+      return;
+    }
+    Alert.alert(t('scan.notFoundTitle'), t('scan.notFoundBody', { code }), [
+      { text: t('actions.cancel'), style: 'cancel' },
+      { text: t('scan.create'), onPress: () => startCreate(code) },
+    ]);
+  };
 
   const filtered = products.filter((p) => {
     const matchSearch = p.name.toLowerCase().includes(search.toLowerCase());
@@ -105,17 +135,18 @@ export function ProductListScreen({ navigation, route }: Props) {
       />
 
       <TouchableOpacity
-        onPress={() => {
-          if (!currentLocationId) {
-            import('react-native').then(rn => rn.Alert.alert(t('common.error'), t('messages.error.noLocation') || 'Please create or select a location first.'));
-            return;
-          }
-          if (itemsLimitReached) {
-            import('react-native').then(rn => rn.Alert.alert(t('products.limitTitle'), t('products.limitBody')));
-            return;
-          }
-          navigation.navigate(NAV_KEYS.PRODUCT_FORM, {})
-        }}
+        onPress={() => setScanning(true)}
+        accessibilityLabel={t('scan.action')}
+        className="absolute bottom-24 right-6 w-14 h-14 rounded-full items-center justify-center shadow-lg bg-theme-card border border-theme-border"
+        testID="scan-product-button"
+      >
+        <MaterialCommunityIcons name="barcode-scan" size={26} color={colors.text} />
+      </TouchableOpacity>
+
+      <BarcodeScanner visible={scanning} onClose={() => setScanning(false)} onScanned={onScanned} />
+
+      <TouchableOpacity
+        onPress={() => startCreate()}
         className={`absolute bottom-6 right-6 w-14 h-14 rounded-full items-center justify-center shadow-lg ${itemsLimitReached ? 'bg-gray-400' : 'bg-primary'}`}
         testID="add-product-button"
       >
