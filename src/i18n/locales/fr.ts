@@ -464,6 +464,13 @@ const fr: Translations = {
     "upToDateTitle": "À jour",
     "upToDateBody": "Vous avez la dernière version.",
     "failed": "Impossible de rechercher des mises à jour."
+  },
+  "scan": {
+    "action": "Scanner un code-barres",
+    "torch": "Lampe torche",
+    "notFoundTitle": "Aucun produit avec ce code-barres",
+    "notFoundBody": "{{code}} n’est pas sur ce site. Créer un produit avec ce code ?",
+    "create": "Créer le produit"
   }
 };
 

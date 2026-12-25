@@ -462,6 +462,13 @@ const en = {
     "upToDateTitle": "Up to date",
     "upToDateBody": "You have the latest version.",
     "failed": "Could not check for updates."
+  },
+  "scan": {
+    "action": "Scan barcode",
+    "torch": "Flashlight",
+    "notFoundTitle": "No product with this barcode",
+    "notFoundBody": "{{code}} isn’t in this location. Create a product with it?",
+    "create": "Create product"
   }
 } as const;
 
