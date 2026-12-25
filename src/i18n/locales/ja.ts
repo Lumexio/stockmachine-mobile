@@ -464,6 +464,13 @@ const ja: Translations = {
     "upToDateTitle": "最新です",
     "upToDateBody": "最新バージョンをお使いです。",
     "failed": "アップデートを確認できませんでした。"
+  },
+  "scan": {
+    "action": "バーコードをスキャン",
+    "torch": "ライト",
+    "notFoundTitle": "このバーコードの商品はありません",
+    "notFoundBody": "{{code}} はこの拠点にありません。この番号で商品を作成しますか？",
+    "create": "商品を作成"
   }
 };
 

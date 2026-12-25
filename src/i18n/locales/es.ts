@@ -464,6 +464,13 @@ const es: Translations = {
     "upToDateTitle": "Al día",
     "upToDateBody": "Tienes la versión más reciente.",
     "failed": "No se pudo buscar actualizaciones."
+  },
+  "scan": {
+    "action": "Escanear código",
+    "torch": "Linterna",
+    "notFoundTitle": "Ningún producto con este código",
+    "notFoundBody": "{{code}} no está en esta ubicación. ¿Crear un producto con este código?",
+    "create": "Crear producto"
   }
 };
 
