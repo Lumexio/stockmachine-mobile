@@ -468,7 +468,15 @@ const en = {
     "torch": "Flashlight",
     "notFoundTitle": "No product with this barcode",
     "notFoundBody": "{{code}} isn’t in this location. Create a product with it?",
-    "create": "Create product"
+    "create": "Create product",
+    "openSettings": "Open settings"
+  },
+  "labels": {
+    "showQr": "QR code",
+    "print": "Print / Save as PDF",
+    "printMany": "Print labels",
+    "selectAll": "Select all",
+    "printCount": "Print {{count}} labels"
   }
 } as const;
 

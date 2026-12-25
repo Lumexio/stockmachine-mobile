@@ -1,9 +1,12 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Alert, Modal, TouchableOpacity, Vibration, View } from 'react-native';
-import { CameraView, useCameraPermissions } from 'expo-camera';
+import { Alert, Linking, Modal, TouchableOpacity, Vibration, View } from 'react-native';
+import { CameraView, useCameraPermissions, type BarcodeType } from 'expo-camera';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useTranslation } from 'react-i18next';
 import { Text } from '@/components/AppText';
+
+// QR for StockMachine labels, plus the barcodes printed on retail products.
+const BARCODE_TYPES: BarcodeType[] = ['qr', 'ean13', 'ean8', 'upc_a', 'upc_e', 'code128', 'code39'];
 
 interface BarcodeScannerProps {
   visible: boolean;
@@ -24,11 +27,20 @@ export function BarcodeScanner({ visible, onClose, onScanned }: BarcodeScannerPr
     if (!visible) return;
     handled.current = false;
     if (permission?.granted) return;
-    requestPermission().then(({ granted }) => {
-      if (!granted) {
-        Alert.alert(t('messages.error.permissionRequired'), t('messages.error.cameraPermission'));
-        onClose();
-      }
+    requestPermission().then(({ granted, canAskAgain }) => {
+      if (granted) return;
+      // Once Android stops asking, only the system settings can turn the camera back on.
+      Alert.alert(
+        t('messages.error.permissionRequired'),
+        t('messages.error.cameraPermission'),
+        canAskAgain
+          ? undefined
+          : [
+              { text: t('actions.cancel'), style: 'cancel' },
+              { text: t('scan.openSettings'), onPress: () => Linking.openSettings() },
+            ],
+      );
+      onClose();
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [visible]);
@@ -49,6 +61,7 @@ export function BarcodeScanner({ visible, onClose, onScanned }: BarcodeScannerPr
             style={{ flex: 1 }}
             facing="back"
             enableTorch={torchEnabled}
+            barcodeScannerSettings={{ barcodeTypes: BARCODE_TYPES }}
             onBarcodeScanned={handleScan}
             testID="barcode-camera"
           />

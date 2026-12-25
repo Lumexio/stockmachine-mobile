@@ -470,7 +470,15 @@ const es: Translations = {
     "torch": "Linterna",
     "notFoundTitle": "Ningún producto con este código",
     "notFoundBody": "{{code}} no está en esta ubicación. ¿Crear un producto con este código?",
-    "create": "Crear producto"
+    "create": "Crear producto",
+    "openSettings": "Abrir ajustes"
+  },
+  "labels": {
+    "showQr": "Código QR",
+    "print": "Imprimir / Guardar PDF",
+    "printMany": "Imprimir etiquetas",
+    "selectAll": "Seleccionar todo",
+    "printCount": "Imprimir {{count}} etiquetas"
   }
 };
 

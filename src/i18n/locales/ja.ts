@@ -470,7 +470,15 @@ const ja: Translations = {
     "torch": "ライト",
     "notFoundTitle": "このバーコードの商品はありません",
     "notFoundBody": "{{code}} はこの拠点にありません。この番号で商品を作成しますか？",
-    "create": "商品を作成"
+    "create": "商品を作成",
+    "openSettings": "設定を開く"
+  },
+  "labels": {
+    "showQr": "QRコード",
+    "print": "印刷 / PDFで保存",
+    "printMany": "ラベルを印刷",
+    "selectAll": "すべて選択",
+    "printCount": "{{count}}枚のラベルを印刷"
   }
 };
 

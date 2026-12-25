@@ -1,5 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { View, ScrollView, TouchableOpacity, ActivityIndicator, Alert, RefreshControl } from 'react-native';
+import { View, ScrollView, TouchableOpacity, ActivityIndicator, Alert, RefreshControl, Modal } from 'react-native';
+import { SvgXml } from 'react-native-svg';
+import * as Print from 'expo-print';
 import { Text } from '@/components/AppText';
 import { useTranslation } from 'react-i18next';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
@@ -8,6 +10,7 @@ import { useProductsStore } from '../store/products-store';
 import { StockActionSheet, StockAction } from '../components/StockActionSheet';
 import { NAV_KEYS } from '@constants/nav-keys';
 import type { ProductsStackParamList } from '../types';
+import { ensureCodes, labelSheetHtml, qrSvg } from '../labels';
 
 type Props = NativeStackScreenProps<
   ProductsStackParamList,
@@ -18,9 +21,23 @@ export function ProductDetailScreen({ route, navigation }: Props) {
   const { t } = useTranslation();
   const { colors } = useThemeStore();
   const { id } = route.params;
-  const { selectedProduct, loading, fetchById, entry, withdrawal, remove } =
+  const { selectedProduct, loading, fetchById, entry, withdrawal, remove, products, update } =
     useProductsStore();
   const [sheetAction, setSheetAction] = useState<StockAction | null>(null);
+  const [qr, setQr] = useState<{ svg: string; code: string } | null>(null);
+
+  // A product without a barcode gets one here, so its sticker scans back to it.
+  const showQr = async () => {
+    if (!selectedProduct) return;
+    const [labelled] = await ensureCodes([selectedProduct], products, update);
+    setQr({ svg: await qrSvg(labelled.barcode), code: labelled.barcode });
+  };
+
+  const printQr = async () => {
+    if (!selectedProduct || !qr) return;
+    // Android's print dialog also offers "Save as PDF".
+    await Print.printAsync({ html: await labelSheetHtml([{ name: selectedProduct.name, barcode: qr.code }]) });
+  };
 
   const loadProduct = useCallback(() => {
     fetchById(id);
@@ -104,6 +121,16 @@ export function ProductDetailScreen({ route, navigation }: Props) {
           </TouchableOpacity>
         </View>
 
+        <TouchableOpacity
+          onPress={showQr}
+          className="border border-theme-border rounded-3xl py-3 items-center mb-3"
+          testID="qr-button"
+        >
+          <Text className="font-medium" style={{ color: colors.text }}>
+            {t('labels.showQr')}
+          </Text>
+        </TouchableOpacity>
+
         <View className="flex-row" style={{ gap: 12 }}>
           <TouchableOpacity
             onPress={() =>
@@ -136,6 +163,25 @@ export function ProductDetailScreen({ route, navigation }: Props) {
         onClose={() => setSheetAction(null)}
         onConfirm={handleStockAction}
       />
+
+      <Modal visible={qr !== null} transparent animationType="fade" onRequestClose={() => setQr(null)}>
+        <View className="flex-1 justify-center items-center bg-black/50 p-6">
+          <View className="w-full p-6 items-center bg-theme-card" style={{ gap: 12 }} testID="qr-modal">
+            {/* White behind the QR in every theme: scanners need dark modules on a light background. */}
+            <View style={{ backgroundColor: '#FFFFFF', padding: 12 }}>
+              {qr && <SvgXml xml={qr.svg} width={220} height={220} />}
+            </View>
+            <Text className="text-lg font-bold text-center" style={{ color: colors.text }}>{selectedProduct.name}</Text>
+            <Text style={{ color: colors.textSecondary, fontVariant: ['tabular-nums'] }} testID="qr-code-text">{qr?.code}</Text>
+            <TouchableOpacity onPress={printQr} className="bg-primary w-full py-3 items-center" testID="qr-print-button">
+              <Text className="text-white font-bold">{t('labels.print')}</Text>
+            </TouchableOpacity>
+            <TouchableOpacity onPress={() => setQr(null)} className="w-full py-3 items-center">
+              <Text style={{ color: colors.textSecondary }}>{t('actions.close')}</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+      </Modal>
     </ScrollView>
   );
 }
