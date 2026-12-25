@@ -10,6 +10,8 @@ import { useProductsStore } from '../store/products-store';
 import { NAV_KEYS } from '@constants/nav-keys';
 import type { ProductsStackParamList } from '../types';
 import { BarcodeScanner } from '../components/BarcodeScanner';
+import * as Print from 'expo-print';
+import { ensureCodes, labelSheetHtml } from '../labels';
 
 type Props = NativeStackScreenProps<
   ProductsStackParamList,
@@ -19,11 +21,13 @@ type Props = NativeStackScreenProps<
 export function ProductListScreen({ navigation, route }: Props) {
   const { t } = useTranslation();
   const { colors } = useThemeStore();
-  const { products, loading, error, fetchAll } = useProductsStore();
+  const { products, loading, error, fetchAll, update } = useProductsStore();
   const currentLocationId = useAuthStore(s => s.currentLocationId);
   const user = useAuthStore(s => s.user);
   const [search, setSearch] = useState('');
   const [scanning, setScanning] = useState(false);
+  // Label mode: rows toggle a selection instead of opening the product; null means off.
+  const [picked, setPicked] = useState<Set<number> | null>(null);
 
   const filterMode = route.params?.filter;
 
@@ -60,6 +64,22 @@ export function ProductListScreen({ navigation, route }: Props) {
     navigation.navigate(NAV_KEYS.PRODUCT_FORM, barcode ? { barcode } : {});
   };
 
+  const togglePicked = (id: number) =>
+    setPicked((current) => {
+      const next = new Set(current);
+      if (next.has(id)) next.delete(id); else next.add(id);
+      return next;
+    });
+
+  /** Prints a sticker sheet for the picked products, giving codes to those without a barcode first. */
+  const printLabels = async () => {
+    const chosen = products.filter((p) => picked?.has(p.id));
+    if (!chosen.length) return;
+    const labelled = await ensureCodes(chosen, products, update);
+    await Print.printAsync({ html: await labelSheetHtml(labelled) });
+    setPicked(null);
+  };
+
   // Matches the products already on the phone, so scanning works offline.
   const onScanned = (code: string) => {
     setScanning(false);
@@ -94,6 +114,12 @@ export function ProductListScreen({ navigation, route }: Props) {
           onChangeText={setSearch}
           testID="search-input"
         />
+        {picked === null && (
+          <TouchableOpacity onPress={() => setPicked(new Set())} className="flex-row items-center mt-2 py-2" testID="labels-mode-button">
+            <MaterialCommunityIcons name="qrcode" size={20} color={colors.text} />
+            <Text className="ml-2" style={{ color: colors.text }}>{t('labels.printMany')}</Text>
+          </TouchableOpacity>
+        )}
         {error ? (
           <Text className="mt-2 text-sm" style={{ color: colors.error }} testID="products-error">
             {error}
@@ -118,15 +144,26 @@ export function ProductListScreen({ navigation, route }: Props) {
         renderItem={({ item }) => (
           <TouchableOpacity
             onPress={() =>
-              navigation.navigate(NAV_KEYS.PRODUCT_DETAIL, { id: item.id })
+              picked ? togglePicked(item.id) : navigation.navigate(NAV_KEYS.PRODUCT_DETAIL, { id: item.id })
             }
+            accessibilityState={picked ? { checked: picked.has(item.id) } : undefined}
             className="rounded-3xl p-4 mb-3 "
-            style={{ backgroundColor: colors.card, borderColor: colors.border, borderWidth: 1 }}
+            style={{ backgroundColor: colors.card, borderColor: picked?.has(item.id) ? colors.error : colors.border, borderWidth: picked?.has(item.id) ? 2 : 1 }}
             testID={`product-item-${item.id}`}
           >
-            <Text className="text-base font-medium" style={{ color: colors.text }}>
-              {item.name}
-            </Text>
+            <View className="flex-row items-center">
+              {picked && (
+                <MaterialCommunityIcons
+                  name={picked.has(item.id) ? 'checkbox-marked' : 'checkbox-blank-outline'}
+                  size={22}
+                  color={picked.has(item.id) ? colors.error : colors.textSecondary}
+                  style={{ marginRight: 8 }}
+                />
+              )}
+              <Text className="text-base font-medium" style={{ color: colors.text }}>
+                {item.name}
+              </Text>
+            </View>
             <Text className="text-sm mt-1" style={{ color: colors.textSecondary }}>
               {t('tables.products.columns.quantity')}: {item.quantity}
             </Text>
@@ -134,29 +171,50 @@ export function ProductListScreen({ navigation, route }: Props) {
         )}
       />
 
-      <TouchableOpacity
-        onPress={() => setScanning(true)}
-        accessibilityLabel={t('scan.action')}
-        className="absolute bottom-24 right-6 w-14 h-14 rounded-full items-center justify-center shadow-lg bg-theme-card border border-theme-border"
-        testID="scan-product-button"
-      >
-        <MaterialCommunityIcons name="barcode-scan" size={26} color={colors.text} />
-      </TouchableOpacity>
-
-      <BarcodeScanner visible={scanning} onClose={() => setScanning(false)} onScanned={onScanned} />
-
-      <TouchableOpacity
-        onPress={() => startCreate()}
-        className={`absolute bottom-6 right-6 w-14 h-14 rounded-full items-center justify-center shadow-lg ${itemsLimitReached ? 'bg-gray-400' : 'bg-primary'}`}
-        testID="add-product-button"
-      >
-        <Text
-          className="text-white text-3xl font-light"
-          style={{ lineHeight: 36 }}
+      {picked ? (
+        <View className="absolute bottom-0 left-0 right-0 flex-row items-center p-4 bg-theme-card border-t border-theme-border" style={{ gap: 12 }}>
+          <TouchableOpacity onPress={() => setPicked(new Set(filtered.map((p) => p.id)))} className="py-3 px-2" testID="labels-select-all">
+            <Text style={{ color: colors.text }}>{t('labels.selectAll')}</Text>
+          </TouchableOpacity>
+          <TouchableOpacity onPress={() => setPicked(null)} className="py-3 px-2" testID="labels-cancel">
+            <Text style={{ color: colors.textSecondary }}>{t('actions.cancel')}</Text>
+          </TouchableOpacity>
+          <TouchableOpacity
+            onPress={printLabels}
+            disabled={picked.size === 0}
+            className={`flex-1 py-3 items-center ${picked.size ? 'bg-primary' : 'bg-gray-400'}`}
+            testID="labels-print"
+          >
+            <Text className="text-white font-bold">{t('labels.printCount', { count: picked.size })}</Text>
+          </TouchableOpacity>
+        </View>
+      ) : (
+        <>
+        <TouchableOpacity
+          onPress={() => setScanning(true)}
+          accessibilityLabel={t('scan.action')}
+          className="absolute bottom-24 right-6 w-14 h-14 rounded-full items-center justify-center shadow-lg bg-theme-card border border-theme-border"
+          testID="scan-product-button"
         >
-          +
-        </Text>
-      </TouchableOpacity>
+          <MaterialCommunityIcons name="barcode-scan" size={26} color={colors.text} />
+        </TouchableOpacity>
+
+        <BarcodeScanner visible={scanning} onClose={() => setScanning(false)} onScanned={onScanned} />
+
+        <TouchableOpacity
+          onPress={() => startCreate()}
+          className={`absolute bottom-6 right-6 w-14 h-14 rounded-full items-center justify-center shadow-lg ${itemsLimitReached ? 'bg-gray-400' : 'bg-primary'}`}
+          testID="add-product-button"
+        >
+          <Text
+            className="text-white text-3xl font-light"
+            style={{ lineHeight: 36 }}
+          >
+            +
+          </Text>
+        </TouchableOpacity>
+        </>
+      )}
     </View>
   );
 }

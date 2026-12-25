@@ -470,7 +470,15 @@ const fr: Translations = {
     "torch": "Lampe torche",
     "notFoundTitle": "Aucun produit avec ce code-barres",
     "notFoundBody": "{{code}} n’est pas sur ce site. Créer un produit avec ce code ?",
-    "create": "Créer le produit"
+    "create": "Créer le produit",
+    "openSettings": "Ouvrir les réglages"
+  },
+  "labels": {
+    "showQr": "Code QR",
+    "print": "Imprimer / Enregistrer en PDF",
+    "printMany": "Imprimer des étiquettes",
+    "selectAll": "Tout sélectionner",
+    "printCount": "Imprimer {{count}} étiquettes"
   }
 };
 
