@@ -172,6 +172,29 @@ describe('Auth Store (useAuthStore)', () => {
       expect(SecureStore.setItemAsync).toHaveBeenCalledWith(ACCESS_TOKEN_KEY, 'reg-access');
     });
 
+    test('loads the new account\'s locations before showing the app (no "create a location" prompt)', async () => {
+      let authenticatedWhenLocationsLoaded: boolean | undefined;
+      server.use(
+        http.post('*/auth/register', () =>
+          HttpResponse.json({
+            data: { access_token: 'a', refresh_token: 'r', user: { id: 3, name: 'Ana', email: 'ana@example.com', role: 'owner', org_id: 30 } },
+          }),
+        ),
+        http.get('*/organizations/30/locations', () => {
+          authenticatedWhenLocationsLoaded = useAuthStore.getState().isAuthenticated;
+          return HttpResponse.json({ data: [{ id: 9, name: 'Main Location', org_id: 30 }] });
+        }),
+      );
+
+      await useAuthStore.getState().register({ name: 'Ana', email: 'ana@example.com', password: 'password123' });
+
+      expect(authenticatedWhenLocationsLoaded).toBe(false);
+      const state = useAuthStore.getState();
+      expect(state.isAuthenticated).toBe(true);
+      expect(state.locations).toEqual([{ id: 9, name: 'Main Location', org_id: 30 }]);
+      expect(state.currentLocationId).toBe(9);
+    });
+
     test('failed registration throws error', async () => {
       server.use(
         http.post('*/auth/register', () => {
