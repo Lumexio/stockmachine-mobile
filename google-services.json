@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "417668076634",
+    "project_id": "stockmachine-4f69e",
+    "storage_bucket": "stockmachine-4f69e.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:417668076634:android:c982e4991854fe9c9b3463",
+        "android_client_info": {
+          "package_name": "com.lumexio.stockmachine"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAwiDKqb8tG9G11RZHVei_AX3OUOHfmLBU"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

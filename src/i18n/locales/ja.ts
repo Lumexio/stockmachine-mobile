@@ -479,6 +479,9 @@ const ja: Translations = {
     "printMany": "ラベルを印刷",
     "selectAll": "すべて選択",
     "printCount": "{{count}}枚のラベルを印刷"
+  },
+  "notifications": {
+    "channel": "在庫不足のお知らせ"
   }
 };
 
