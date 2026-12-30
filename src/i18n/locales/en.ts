@@ -35,6 +35,7 @@ const en = {
     "agreeAnd": " and the ",
     "privacy": "Privacy Policy",
     "agreeEnd": ".",
+    "linkFailed": "Couldn't open the page. Try again.",
     "accountType": "Account Type",
     "individual": "Individual",
     "individualDesc": "Personal use — one inventory",

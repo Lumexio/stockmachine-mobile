@@ -37,6 +37,7 @@ const fr: Translations = {
     "agreeAnd": " et la ",
     "privacy": "Politique de confidentialité",
     "agreeEnd": ".",
+    "linkFailed": "Impossible d’ouvrir la page. Réessayez.",
     "accountType": "Type de compte",
     "individual": "Individuel",
     "individualDesc": "Usage personnel — un inventaire",

@@ -37,6 +37,7 @@ const ru: Translations = {
     "agreeAnd": " и ",
     "privacy": "Политику конфиденциальности",
     "agreeEnd": ".",
+    "linkFailed": "Не удалось открыть страницу. Попробуйте ещё раз.",
     "accountType": "Тип аккаунта",
     "individual": "Физическое лицо",
     "individualDesc": "Личное использование — один склад",
