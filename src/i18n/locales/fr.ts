@@ -479,6 +479,9 @@ const fr: Translations = {
     "printMany": "Imprimer des étiquettes",
     "selectAll": "Tout sélectionner",
     "printCount": "Imprimer {{count}} étiquettes"
+  },
+  "notifications": {
+    "channel": "Alertes de stock bas"
   }
 };
 

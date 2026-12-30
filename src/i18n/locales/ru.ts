@@ -479,6 +479,9 @@ const ru: Translations = {
     "printMany": "Печать этикеток",
     "selectAll": "Выбрать все",
     "printCount": "Печать этикеток: {{count}}"
+  },
+  "notifications": {
+    "channel": "Оповещения о нехватке"
   }
 };
 
