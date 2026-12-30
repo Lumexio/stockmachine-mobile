@@ -38,6 +38,7 @@ export function ProductFormScreen({ route, navigation }: Props) {
   const [costPrice, setCostPrice] = useState('0');
   const [sellingPrice, setSellingPrice] = useState('0');
   const [minStock, setMinStock] = useState('10');
+  const [leadTime, setLeadTime] = useState('7');
   const [categoryId, setCategoryId] = useState<number | undefined>();
   const [shelveId, setShelveId] = useState<number | undefined>();
   const [rackId, setRackId] = useState<number | undefined>();
@@ -95,6 +96,7 @@ export function ProductFormScreen({ route, navigation }: Props) {
       setCostPrice(selectedProduct.cost_price?.toString() || '0');
       setSellingPrice(selectedProduct.selling_price?.toString() || '0');
       setMinStock(selectedProduct.min_stock?.toString() || '10');
+      setLeadTime(selectedProduct.lead_time_days?.toString() || '7');
       setCategoryId(selectedProduct.category_id ?? undefined);
       setShelveId(selectedProduct.shelve_id ?? undefined);
       setRackId(selectedProduct.rack_id ?? undefined);
@@ -136,6 +138,7 @@ export function ProductFormScreen({ route, navigation }: Props) {
         cost_price: parseFloat(costPrice) || 0,
         selling_price: parseFloat(sellingPrice) || 0,
         min_stock: Number.isNaN(parseFloat(minStock)) ? 10 : parseFloat(minStock), // 0 is a valid minimum
+        lead_time_days: Math.min(365, Math.max(0, parseInt(leadTime, 10) || 0)),
         ...(categoryId ? { category_id: Number(categoryId) } : {}),
         ...(shelveId ? { shelve_id: Number(shelveId) } : {}),
         ...(rackId ? { rack_id: Number(rackId) } : {}),
@@ -297,6 +300,22 @@ export function ProductFormScreen({ route, navigation }: Props) {
             keyboardType="decimal-pad"
             placeholder={getPlaceholder('forms.placeholders.min_stock', '10')}
             testID="min-stock-input"
+          />
+        </View>
+
+        <View>
+          <Text className="text-sm mb-1" style={{ color: colors.text }}>
+            {t('forms.label.products.lead_time_days')}
+          </Text>
+          <TextInput
+            className="border rounded-full px-4 py-3"
+            style={{ backgroundColor: colors.surface, borderColor: colors.border, color: colors.text }}
+            placeholderTextColor={colors.textSecondary}
+            value={leadTime}
+            onChangeText={setLeadTime}
+            keyboardType="number-pad"
+            placeholder="7"
+            testID="lead-time-input"
           />
         </View>
 

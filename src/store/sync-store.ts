@@ -10,7 +10,7 @@ import i18n from '../i18n';
 // (forbidNonWhitelisted), and queued payloads are whole local rows.
 const DTO_FIELDS: Record<string, string[]> = {
   products: ['name', 'description', 'barcode', 'quantity', 'category_id', 'shelve_id', 'rack_id', 'status_id',
-    'supplier_id', 'cost_price', 'selling_price', 'min_stock', 'foto_product'],
+    'supplier_id', 'cost_price', 'selling_price', 'min_stock', 'lead_time_days', 'foto_product'],
   categories: ['name', 'description'],
   shelves: ['name', 'description'],
   racks: ['name', 'description', 'shelve_id'],
