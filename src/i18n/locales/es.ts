@@ -37,6 +37,7 @@ const es: Translations = {
     "agreeAnd": " y el ",
     "privacy": "Aviso de privacidad",
     "agreeEnd": ".",
+    "linkFailed": "No se pudo abrir la página. Inténtalo de nuevo.",
     "accountType": "Tipo de cuenta",
     "individual": "Individual",
     "individualDesc": "Uso personal — un inventario",

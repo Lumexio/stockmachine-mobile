@@ -37,6 +37,7 @@ const ja: Translations = {
     "agreeAnd": "と",
     "privacy": "プライバシーポリシー",
     "agreeEnd": "に同意したものとみなされます。",
+    "linkFailed": "ページを開けませんでした。もう一度お試しください。",
     "accountType": "アカウントの種類",
     "individual": "個人",
     "individualDesc": "個人利用 — 1つの在庫",
