@@ -21,12 +21,14 @@ export function LocationPicker() {
   // Only Admin or Owner or Offline User
   if (user && user.role !== 'admin' && user.role !== 'owner') return null;
 
+  // Online accounts get a "Main Location" from the server (the free plan allows just that one); only an offline
+  // register starts with none and has to create it.
   useEffect(() => {
-    if (locations.length === 0) {
+    if (isOffline && locations.length === 0) {
       setModalVisible(true);
       setCreateMode(true);
     }
-  }, [locations.length]);
+  }, [isOffline, locations.length]);
 
   const currentLoc = currentLocationId === 0 ? { id: 0, name: t('location.global') } : locations.find(l => l.id === currentLocationId);
 
