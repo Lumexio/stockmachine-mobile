@@ -3,6 +3,7 @@ import * as SecureStore from 'expo-secure-store';
 import { create } from 'zustand';
 import { ACCESS_TOKEN_KEY, REFRESH_TOKEN_KEY, apiClient } from '@api/axios-client';
 import { claimAccountData, clearAccountData } from './account-data';
+import { unregisterFromPush } from '../notifications/push';
 
 const BASE_URL =
   process.env.EXPO_PUBLIC_API_URL ?? 'http://localhost:3000/api/v1';
@@ -218,6 +219,8 @@ export const useAuthStore = create<AuthState>((set, get) => ({
 
   logout: async () => {
     try {
+      // Before the session ends: removing this phone's push token needs it.
+      await unregisterFromPush();
       const token = await SecureStore.getItemAsync(ACCESS_TOKEN_KEY);
       if (token) {
         await fetch(`${BASE_URL}/auth/logout`, {

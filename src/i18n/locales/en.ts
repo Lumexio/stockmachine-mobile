@@ -477,6 +477,9 @@ const en = {
     "printMany": "Print labels",
     "selectAll": "Select all",
     "printCount": "Print {{count}} labels"
+  },
+  "notifications": {
+    "channel": "Low-stock alerts"
   }
 } as const;
 

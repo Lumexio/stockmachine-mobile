@@ -22,13 +22,17 @@
       "permissions": [
         "REQUEST_INSTALL_PACKAGES"
       ],
-      "versionCode": 88
+      "versionCode": 88,
+      "googleServicesFile": "./google-services.json"
     },
     "web": {
       "favicon": "./assets/favicon.png"
     },
     "extra": {
-      "apiUrl": "http://localhost:3000/api/v1"
+      "apiUrl": "http://localhost:3000/api/v1",
+      "eas": {
+        "projectId": "8cf13bc9-fa3b-49e2-bd27-23ee66cb146c"
+      }
     },
     "plugins": [
       "./plugins/withAbiSplits.js",
@@ -107,7 +111,14 @@
             ]
           }
         }
+      ],
+      [
+        "expo-notifications",
+        {
+          "defaultChannel": "default"
+        }
       ]
-    ]
+    ],
+    "owner": "lumexio"
   }
 }

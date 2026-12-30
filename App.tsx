@@ -11,11 +11,12 @@ import { useSyncStore } from './src/store/sync-store';
 import { loadSavedLanguage } from './src/i18n';
 import { StripeProvider } from '@stripe/stripe-react-native';
 import { checkForUpdates } from './src/utils/github-updater';
+import { registerForPush, wantsPush } from './src/notifications/push';
 
 export default function App() {
   const [ready, setReady] = useState(false);
   const { loadSaved, isDarkActive } = useThemeStore();
-  const { isAuthenticated, isOffline, loadFromStorage } = useAuthStore();
+  const { isAuthenticated, isOffline, loadFromStorage, user } = useAuthStore();
 
   // Zero-boilerplate GitHub Releases OTA Updater
   useEffect(() => {
@@ -54,6 +55,12 @@ export default function App() {
       subscription.remove();
     };
   }, [ready, isAuthenticated]);
+
+  // Low-stock pushes: register this phone once signed in, and again after a plan or role change makes it eligible.
+  const pushEligible = ready && isAuthenticated && !isOffline && wantsPush(user);
+  useEffect(() => {
+    if (pushEligible) registerForPush();
+  }, [pushEligible, user?.id]);
 
   const { colors } = useThemeStore();
 
