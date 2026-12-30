@@ -492,6 +492,12 @@ const en = {
     "suggested": "Suggested minimum: {{count}} (now {{current}})",
     "basis": "{{use}} a day · {{days}}-day lead time · about 95% chance of not running out",
     "apply": "Apply"
+  },
+  "trial": {
+    "daysLeft": "Pro trial: {{days}} days left",
+    "lastDay": "Last day of your Pro trial",
+    "body": "When it ends you keep all your data on the Free plan (100 products, 1 location). Choose a plan to keep Pro.",
+    "choose": "Choose a plan"
   }
 } as const;
 
