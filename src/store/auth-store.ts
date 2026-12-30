@@ -29,6 +29,8 @@ export interface AuthUser {
   supporter_since?: string | null;
   organization?: {
     plan_id: string;
+    // Set while the organisation is on its Pro trial (plan_id reads 'pro' until then).
+    trial_ends_at?: string | null;
   } | null;
 }
 
