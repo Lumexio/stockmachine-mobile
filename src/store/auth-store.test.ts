@@ -2,7 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as SecureStore from 'expo-secure-store';
 import { http, HttpResponse } from 'msw';
 import { server } from '../test-utils/msw-server';
-import { useAuthStore } from './auth-store';
+import { SESSION_ENDED, useAuthStore } from './auth-store';
 import { useSyncStore } from './sync-store';
 import { clearAccountData } from './account-data';
 import { useProductsStore } from '@features/products/store/products-store';
@@ -92,6 +92,31 @@ describe('Auth Store (useAuthStore)', () => {
       expect(state.currentLocationId).toBe(101);
     });
 
+    test('a session the server ends while locations load is reported, not reopened', async () => {
+      server.use(
+        http.post('*/auth/login', () => HttpResponse.json({
+          data: { access_token: 'a', refresh_token: 'r', user: { id: 1, name: 'A', email: 'a@x.io', role: 'owner', org_id: 10 } },
+        })),
+        http.get('*/organizations/10/locations', () => HttpResponse.json({ message: 'Unauthorized' }, { status: 401 })),
+        http.post('*/auth/refresh', () => HttpResponse.json({ message: 'Refresh token revoked' }, { status: 401 })),
+      );
+
+      await expect(useAuthStore.getState().login('a@x.io', 'pw')).rejects.toThrow(SESSION_ENDED);
+      expect(useAuthStore.getState()).toMatchObject({ isAuthenticated: false, user: null });
+    });
+
+    test('a locations request that fails for another reason still signs in', async () => {
+      server.use(
+        http.post('*/auth/login', () => HttpResponse.json({
+          data: { access_token: 'a', refresh_token: 'r', user: { id: 1, name: 'A', email: 'a@x.io', role: 'owner', org_id: 10 } },
+        })),
+        http.get('*/organizations/10/locations', () => HttpResponse.json({ message: 'Boom' }, { status: 500 })),
+      );
+
+      await useAuthStore.getState().login('a@x.io', 'pw');
+      expect(useAuthStore.getState().isAuthenticated).toBe(true);
+    });
+
     test('failed login throws error and keeps state unauthenticated', async () => {
       server.use(
         http.post('*/auth/login', () => {
@@ -170,6 +195,29 @@ describe('Auth Store (useAuthStore)', () => {
       expect(state.isAuthenticated).toBe(true);
       expect(state.user).toEqual(mockUser);
       expect(SecureStore.setItemAsync).toHaveBeenCalledWith(ACCESS_TOKEN_KEY, 'reg-access');
+    });
+
+    test('loads the new account\'s locations before showing the app (no "create a location" prompt)', async () => {
+      let authenticatedWhenLocationsLoaded: boolean | undefined;
+      server.use(
+        http.post('*/auth/register', () =>
+          HttpResponse.json({
+            data: { access_token: 'a', refresh_token: 'r', user: { id: 3, name: 'Ana', email: 'ana@example.com', role: 'owner', org_id: 30 } },
+          }),
+        ),
+        http.get('*/organizations/30/locations', () => {
+          authenticatedWhenLocationsLoaded = useAuthStore.getState().isAuthenticated;
+          return HttpResponse.json({ data: [{ id: 9, name: 'Main Location', org_id: 30 }] });
+        }),
+      );
+
+      await useAuthStore.getState().register({ name: 'Ana', email: 'ana@example.com', password: 'password123' });
+
+      expect(authenticatedWhenLocationsLoaded).toBe(false);
+      const state = useAuthStore.getState();
+      expect(state.isAuthenticated).toBe(true);
+      expect(state.locations).toEqual([{ id: 9, name: 'Main Location', org_id: 30 }]);
+      expect(state.currentLocationId).toBe(9);
     });
 
     test('failed registration throws error', async () => {
@@ -365,6 +413,19 @@ describe('Auth Store (useAuthStore)', () => {
       expect(useAuthStore.getState().isAuthenticated).toBe(true);
       expect(mockSecureStoreMap.get(ACCESS_TOKEN_KEY)).toBe('fresh');
       expect(mockSecureStoreMap.get(REFRESH_TOKEN_KEY)).toBe('refresh');
+    });
+
+    test('does not reopen a session the server ends while locations load', async () => {
+      mockSecureStoreMap.set(ACCESS_TOKEN_KEY, 'token');
+      mockSecureStoreMap.set(REFRESH_TOKEN_KEY, 'refresh');
+      server.use(
+        http.get('*/auth/me', () => HttpResponse.json({ data: { id: 1, name: 'A', email: 'a@x.io', role: 'owner', org_id: 10 } })),
+        http.get('*/organizations/10/locations', () => HttpResponse.json({ message: 'Unauthorized' }, { status: 401 })),
+        http.post('*/auth/refresh', () => HttpResponse.json({ message: 'Refresh token revoked' }, { status: 401 })),
+      );
+
+      await useAuthStore.getState().loadFromStorage();
+      expect(useAuthStore.getState()).toMatchObject({ isAuthenticated: false, user: null });
     });
 
     test('invalidates token on 401 response from /auth/me', async () => {

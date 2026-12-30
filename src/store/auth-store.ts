@@ -11,6 +11,8 @@ const HAS_SEEN_WELCOME_KEY = 'sm_has_seen_welcome';
 const IS_OFFLINE_KEY = 'sm_is_offline';
 const LOCAL_LOCATIONS_KEY = 'sm_local_locations';
 const CURRENT_LOC_ID_KEY = 'sm_current_loc_id';
+// Thrown by login and register when the server ended the session while they ran; the forms show auth.sessionExpired.
+export const SESSION_ENDED = 'SESSION_ENDED';
 
 export interface AuthUser {
   id: number;
@@ -180,9 +182,13 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     await storeTokens(data.access_token, data.refresh_token);
     await AsyncStorage.setItem(IS_OFFLINE_KEY, 'false');
     claimAccountData(data.user.id);
-    set({ user: data.user, isAuthenticated: true, isOffline: false });
+    set({ user: data.user, isOffline: false });
     await get().processPendingInvite(data.access_token);
     await get().fetchLocations();
+    // A refresh the server rejected (axios-client) cleared the user meanwhile; signing in now would reopen that session.
+    if (!get().user) throw new Error(SESSION_ENDED);
+    // Only now: the main screens must not render with an empty location list, which opened "create a location".
+    set({ isAuthenticated: true });
   },
 
   register: async (dto) => {
@@ -201,9 +207,13 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     await storeTokens(data.access_token, data.refresh_token);
     await AsyncStorage.setItem(IS_OFFLINE_KEY, 'false');
     claimAccountData(data.user.id);
-    set({ user: data.user, isAuthenticated: true, isOffline: false });
+    set({ user: data.user, isOffline: false });
     await get().processPendingInvite(data.access_token);
     await get().fetchLocations();
+    // A refresh the server rejected (axios-client) cleared the user meanwhile; signing in now would reopen that session.
+    if (!get().user) throw new Error(SESSION_ENDED);
+    // Only now: the main screens must not render with an empty location list, which opened "create a location".
+    set({ isAuthenticated: true });
   },
 
   logout: async () => {
@@ -264,8 +274,10 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     try {
       // apiClient refreshes an expired access token; only a refresh the server rejects ends the session.
       const { data } = await apiClient.get('/auth/me');
-      set({ user: data.data, isAuthenticated: true, isOffline: false });
+      set({ user: data.data, isOffline: false });
       await get().fetchLocations();
+      // Not if a rejected refresh ended the session while locations loaded.
+      if (get().user) set({ isAuthenticated: true });
     } catch {
       // Network unavailable — remain unauthenticated until next online check
     }

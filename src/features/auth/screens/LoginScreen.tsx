@@ -4,7 +4,7 @@ import { Text, TextInput } from '@/components/AppText';
 import { useTranslation } from 'react-i18next';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import type { AuthStackParamList } from '@navigation/AppNavigator';
-import { useAuthStore } from '@store/auth-store';
+import { SESSION_ENDED, useAuthStore } from '@store/auth-store';
 import { useSyncStore } from '@store/sync-store';
 import { NAV_KEYS } from '@constants/nav-keys';
 import { apiClient } from '@api/axios-client';
@@ -75,6 +75,8 @@ export function LoginScreen({ navigation }: Props) {
         // Account from before the move off Appwrite whose old password can no longer be checked.
         setError(t('auth.resetRequired'));
         setForgotVisible(true);
+      } else if (message === SESSION_ENDED) {
+        setError(t('auth.sessionExpired'));
       } else {
         setError(message || t('auth.invalidCredentials'));
       }

@@ -4,7 +4,7 @@ import { Text, TextInput } from '@/components/AppText';
 import { useTranslation } from 'react-i18next';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import type { AuthStackParamList } from '@navigation/AppNavigator';
-import { useAuthStore } from '@store/auth-store';
+import { SESSION_ENDED, useAuthStore } from '@store/auth-store';
 import { useSyncStore } from '@store/sync-store';
 import { NAV_KEYS } from '@constants/nav-keys';
 import { apiClient } from '@api/axios-client';
@@ -91,7 +91,8 @@ export function RegisterScreen({ navigation }: Props) {
           : {}),
       });
     } catch (err) {
-      setError(err instanceof Error ? err.message : t('auth.error'));
+      const message = err instanceof Error ? err.message : '';
+      setError(message === SESSION_ENDED ? t('auth.sessionExpired') : message || t('auth.error'));
     } finally {
       setLoading(false);
     }
