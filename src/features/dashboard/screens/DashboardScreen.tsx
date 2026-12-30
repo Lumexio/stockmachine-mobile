@@ -10,6 +10,7 @@ import { useAuthStore } from '@store/auth-store';
 import { NAV_KEYS } from '@constants/nav-keys';
 import { VerifyEmailBanner } from '@features/auth/components/VerifyEmailBanner';
 import { TrialBanner } from '@features/auth/components/TrialBanner';
+import { PlanUsageCard } from '../components/PlanUsageCard';
 
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
@@ -50,6 +51,7 @@ export function DashboardScreen() {
       <View className="p-4">
         <VerifyEmailBanner />
         <TrialBanner />
+        <PlanUsageCard />
         <View className="flex-row flex-wrap">
           <KpiCard
             label={t('dashboard.totalProducts')}

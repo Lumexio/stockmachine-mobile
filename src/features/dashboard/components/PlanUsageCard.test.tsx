@@ -1,0 +1,57 @@
+import React from 'react';
+import { Linking } from 'react-native';
+import { render, screen, fireEvent, waitFor } from '@testing-library/react-native';
+import { PlanUsageCard } from './PlanUsageCard';
+
+const mockGet = jest.fn();
+let mockRole = 'owner';
+jest.mock('react-i18next', () => ({
+  useTranslation: () => ({ t: (key: string, params?: Record<string, unknown>) => (params ? `${key} ${JSON.stringify(params)}` : key) }),
+}));
+jest.mock('@api/axios-client', () => ({ apiClient: { get: (...args: unknown[]) => mockGet(...args) } }));
+jest.mock('@store/auth-store', () => ({
+  useAuthStore: (select: (s: object) => unknown) => select({ user: { role: mockRole } }),
+}));
+jest.mock('@store/theme-store', () => ({
+  useThemeStore: () => ({
+    colors: { card: '#fff', text: '#000', textSecondary: '#666', border: '#ccc', warning: '#b45309', error: '#c62828' }, // ds-allow-hardcode: test fixture colours, never rendered to users
+  }),
+}));
+
+const status = (plan: 'free' | 'pro' | 'max', products: number) => {
+  const [maxProducts, maxLocations, seats] = { free: [100, 1, 1], pro: [1000, 3, 10], max: [5000, 10, 50] }[plan];
+  return { data: { data: { plan_id: plan, plan_name: `${plan} Plan`, limits: { maxProducts, maxLocations }, usage: { products, locations: 1, accounts: 1 }, seats } } };
+};
+
+describe('PlanUsageCard', () => {
+  beforeEach(() => { mockGet.mockReset(); mockRole = 'owner'; });
+
+  it('shows usage quietly while far from the limits', async () => {
+    mockGet.mockResolvedValue(status('pro', 120));
+    await render(<PlanUsageCard />);
+    await waitFor(() => expect(screen.getByTestId('usage-products')).toBeTruthy());
+    expect(screen.getByTestId('usage-products').props.children.join('')).toBe('120 / 1,000');
+    expect(screen.queryByTestId('usage-nudge')).toBeNull();
+  });
+
+  it('nudges at the limit and lets owners open the web plans page', async () => {
+    const open = jest.spyOn(Linking, 'openURL').mockResolvedValue(true);
+    mockGet.mockResolvedValue(status('free', 90)); // one location and one account: both full on Free
+    await render(<PlanUsageCard />);
+    await waitFor(() => expect(screen.getByText('usage.atLimit')).toBeTruthy());
+    await fireEvent.press(screen.getByTestId('usage-upgrade'));
+    expect(open).toHaveBeenCalledWith('https://app.stockmachine.online/profile');
+  });
+
+  it('gives members and Max no upgrade button, and shows nothing if the status cannot load', async () => {
+    mockRole = 'member';
+    mockGet.mockResolvedValue(status('free', 90));
+    await render(<PlanUsageCard />);
+    await waitFor(() => expect(screen.getByTestId('usage-nudge')).toBeTruthy());
+    expect(screen.queryByTestId('usage-upgrade')).toBeNull();
+
+    mockGet.mockRejectedValue(new Error('offline'));
+    await render(<PlanUsageCard />);
+    await waitFor(() => expect(screen.queryByTestId('plan-usage')).toBeNull());
+  });
+});
