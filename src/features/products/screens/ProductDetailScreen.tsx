@@ -77,6 +77,11 @@ export function ProductDetailScreen({ route, navigation }: Props) {
     );
   }
 
+  // A suggestion worth showing: there was recent use and it differs from the minimum set now.
+  const suggestion = selectedProduct.suggested_min_stock != null && selectedProduct.suggested_min_stock !== selectedProduct.min_stock
+    ? selectedProduct.suggested_min_stock
+    : null;
+
   return (
     <ScrollView
       className="flex-1"
@@ -99,6 +104,26 @@ export function ProductDetailScreen({ route, navigation }: Props) {
             </Text>
           </View>
         </View>
+
+        {suggestion !== null && (
+          <View className="rounded-3xl p-4 mb-4 flex-row items-center" style={{ backgroundColor: colors.card, borderColor: colors.border, borderWidth: 1 }} testID="reorder-suggestion">
+            <View className="flex-1 mr-3">
+              <Text className="font-semibold" style={{ color: colors.text }}>
+                {t('reorder.suggested', { count: suggestion, current: selectedProduct.min_stock })}
+              </Text>
+              <Text className="text-xs mt-1" style={{ color: colors.textSecondary }}>
+                {t('reorder.basis', { use: selectedProduct.avg_daily_use, days: selectedProduct.lead_time_days ?? 7 })}
+              </Text>
+            </View>
+            <TouchableOpacity
+              onPress={() => update(selectedProduct.id, { min_stock: suggestion })}
+              className="bg-primary rounded-full px-4 py-2"
+              testID="apply-suggestion"
+            >
+              <Text className="text-white font-semibold">{t('reorder.apply')}</Text>
+            </TouchableOpacity>
+          </View>
+        )}
 
         <View className="flex-row mb-4" style={{ gap: 12 }}>
           <TouchableOpacity

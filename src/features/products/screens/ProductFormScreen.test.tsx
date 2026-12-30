@@ -87,4 +87,19 @@ describe('ProductFormScreen', () => {
 
     expect(mockProductsStore.create).toHaveBeenCalledWith(expect.objectContaining({ quantity: 2.5, min_stock: 0 }));
   });
+
+  it('saves the lead time used for reorder suggestions', async () => {
+    const props = { route: { params: {} }, navigation: { goBack: jest.fn(), navigate: jest.fn(), setOptions: jest.fn(), addListener: jest.fn(() => jest.fn()) } } as any;
+    await render(
+      <NavigationContainer>
+        <ProductFormScreen {...props} />
+      </NavigationContainer>
+    );
+
+    await fireEvent.changeText(screen.getByTestId('name-input'), 'Flour');
+    await fireEvent.changeText(screen.getByTestId('lead-time-input'), '12');
+    await fireEvent.press(screen.getByTestId('save-button'));
+
+    expect(mockProductsStore.create).toHaveBeenLastCalledWith(expect.objectContaining({ lead_time_days: 12 }));
+  });
 });

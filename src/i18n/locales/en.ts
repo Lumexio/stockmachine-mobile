@@ -247,7 +247,8 @@ const en = {
         "supplier_name": "Supplier",
         "cost_price": "Cost Price",
         "selling_price": "Selling Price",
-        "min_stock": "Min Stock"
+        "min_stock": "Min Stock",
+        "lead_time_days": "Lead time (days)"
       },
       "categories": {
         "name": "Name",
@@ -480,6 +481,11 @@ const en = {
   },
   "notifications": {
     "channel": "Low-stock alerts"
+  },
+  "reorder": {
+    "suggested": "Suggested minimum: {{count}} (now {{current}})",
+    "basis": "{{use}} a day · {{days}}-day lead time · about 95% chance of not running out",
+    "apply": "Apply"
   }
 } as const;
 
