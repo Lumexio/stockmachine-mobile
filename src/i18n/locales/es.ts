@@ -494,6 +494,12 @@ const es: Translations = {
     "suggested": "Mínimo sugerido: {{count}} (ahora {{current}})",
     "basis": "{{use}} al día · reposición de {{days}} días · alrededor de 95 % de probabilidad de no quedarte sin stock",
     "apply": "Aplicar"
+  },
+  "trial": {
+    "daysLeft": "Prueba de Pro: quedan {{days}} días",
+    "lastDay": "Último día de tu prueba de Pro",
+    "body": "Al terminar conservas todos tus datos en el plan Gratis (100 productos, 1 ubicación). Elige un plan para seguir con Pro.",
+    "choose": "Elegir un plan"
   }
 };
 

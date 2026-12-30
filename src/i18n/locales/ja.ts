@@ -494,6 +494,12 @@ const ja: Translations = {
     "suggested": "提案する最小在庫: {{count}}（現在 {{current}}）",
     "basis": "1 日 {{use}} · リードタイム {{days}} 日 · 約 95% の確率で欠品しません",
     "apply": "適用"
+  },
+  "trial": {
+    "daysLeft": "Pro お試し: 残り {{days}} 日",
+    "lastDay": "Pro お試しの最終日です",
+    "body": "終了後も無料プラン（100 商品、1 拠点）ですべてのデータを保持できます。Pro を続けるにはプランを選んでください。",
+    "choose": "プランを選ぶ"
   }
 };
 

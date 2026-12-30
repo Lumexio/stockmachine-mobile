@@ -494,6 +494,12 @@ const fr: Translations = {
     "suggested": "Minimum suggéré : {{count}} (actuellement {{current}})",
     "basis": "{{use}} par jour · délai de {{days}} jours · environ 95 % de chances de ne pas manquer",
     "apply": "Appliquer"
+  },
+  "trial": {
+    "daysLeft": "Essai Pro : encore {{days}} jours",
+    "lastDay": "Dernier jour de votre essai Pro",
+    "body": "À la fin, vous gardez toutes vos données avec l’offre Gratuite (100 produits, 1 site). Choisissez une offre pour rester en Pro.",
+    "choose": "Choisir une offre"
   }
 };
 
