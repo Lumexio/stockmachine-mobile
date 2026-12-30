@@ -9,6 +9,7 @@ import { useSyncStore } from '@store/sync-store';
 import { NAV_KEYS } from '@constants/nav-keys';
 import { apiClient } from '@api/axios-client';
 import * as FileSystem from 'expo-file-system';
+import { LegalConsent } from '../components/LegalConsent';
 
 type Props = NativeStackScreenProps<
   AuthStackParamList,
@@ -261,6 +262,8 @@ export function RegisterScreen({ navigation }: Props) {
               </Text>
             )}
           </TouchableOpacity>
+
+          <LegalConsent />
 
           <TouchableOpacity onPress={() => navigation.navigate(NAV_KEYS.LOGIN)} className="mb-4">
             <Text className="text-center text-theme-error">
