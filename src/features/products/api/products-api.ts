@@ -14,6 +14,10 @@ export interface Product {
   cost_price: number;
   selling_price: number;
   min_stock: number;
+  lead_time_days?: number;
+  // Computed by the server from the last 30 days of withdrawals; absent on rows created offline.
+  avg_daily_use?: number;
+  suggested_min_stock?: number | null;
   foto_product: string | null;
   org_id: number;
   location_id: number;
@@ -34,6 +38,7 @@ export interface CreateProductDto {
   cost_price?: number;
   selling_price?: number;
   min_stock?: number;
+  lead_time_days?: number;
   barcode?: string;
 }
 

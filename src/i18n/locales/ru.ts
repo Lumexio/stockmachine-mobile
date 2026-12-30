@@ -249,6 +249,7 @@ const ru: Translations = {
         "cost_price": "Себестоимость",
         "selling_price": "Цена продажи",
         "min_stock": "Мин. запас",
+        "lead_time_days": "Срок поставки (дней)",
         "barcode": "Штрихкод"
       },
       "categories": {
@@ -482,6 +483,11 @@ const ru: Translations = {
   },
   "notifications": {
     "channel": "Оповещения о нехватке"
+  },
+  "reorder": {
+    "suggested": "Рекомендуемый минимум: {{count}} (сейчас {{current}})",
+    "basis": "{{use}} в день · поставка {{days}} дн. · около 95% вероятности не остаться без товара",
+    "apply": "Применить"
   }
 };
 

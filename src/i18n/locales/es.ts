@@ -249,6 +249,7 @@ const es: Translations = {
         "cost_price": "Precio Costo",
         "selling_price": "Precio Venta",
         "min_stock": "Stock Min",
+        "lead_time_days": "Tiempo de reposición (días)",
         "barcode": "Código de Barras"
       },
       "categories": {
@@ -482,6 +483,11 @@ const es: Translations = {
   },
   "notifications": {
     "channel": "Alertas de stock bajo"
+  },
+  "reorder": {
+    "suggested": "Mínimo sugerido: {{count}} (ahora {{current}})",
+    "basis": "{{use}} al día · reposición de {{days}} días · alrededor de 95 % de probabilidad de no quedarte sin stock",
+    "apply": "Aplicar"
   }
 };
 

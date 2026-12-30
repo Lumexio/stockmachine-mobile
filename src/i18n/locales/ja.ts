@@ -249,6 +249,7 @@ const ja: Translations = {
         "cost_price": "原価",
         "selling_price": "販売価格",
         "min_stock": "最小在庫",
+        "lead_time_days": "リードタイム（日）",
         "barcode": "バーコード"
       },
       "categories": {
@@ -482,6 +483,11 @@ const ja: Translations = {
   },
   "notifications": {
     "channel": "在庫不足のお知らせ"
+  },
+  "reorder": {
+    "suggested": "提案する最小在庫: {{count}}（現在 {{current}}）",
+    "basis": "1 日 {{use}} · リードタイム {{days}} 日 · 約 95% の確率で欠品しません",
+    "apply": "適用"
   }
 };
 
