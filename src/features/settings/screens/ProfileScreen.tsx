@@ -13,6 +13,7 @@ import { apiClient } from '@api/axios-client';
 import { useStripe } from '@stripe/stripe-react-native';
 import { ChangePasswordForm } from '@features/auth/components/ChangePasswordForm';
 import { confirmLogout } from '../confirm-logout';
+import { WeeklyDigestSwitch } from '../components/WeeklyDigestSwitch';
 
 const WEB_PROFILE_URL = 'https://app.stockmachine.online/profile';
 // Same payment link as the website footer; the user id lets the backend match the payment to this account.
@@ -269,6 +270,8 @@ export function ProfileScreen() {
             </TouchableOpacity>
           </View>
         <ChangePasswordForm />
+
+        {isOwnerOrAdmin && !isOffline && <WeeklyDigestSwitch />}
 
         {isOwnerOrAdmin && (
           <TouchableOpacity
