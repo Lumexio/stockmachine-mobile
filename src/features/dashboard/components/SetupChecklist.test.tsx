@@ -40,8 +40,10 @@ describe('SetupChecklist', () => {
     expect(onOpenProducts).toHaveBeenCalled();
     await fireEvent.press(screen.getByTestId('setup-teammate'));
     expect(open).toHaveBeenLastCalledWith('https://app.stockmachine.online/profile');
+    open.mockClear();
     await fireEvent.press(screen.getByTestId('setup-mercadolibre')); // locked: to the plans
-    expect(open).toHaveBeenLastCalledWith('https://app.stockmachine.online/profile');
+    expect(open).toHaveBeenCalledTimes(1);
+    expect(open).toHaveBeenCalledWith('https://app.stockmachine.online/profile');
   });
 
   it('stays hidden when finished, for members, and if it cannot load; reloads on refresh', async () => {
