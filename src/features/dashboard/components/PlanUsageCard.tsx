@@ -27,9 +27,11 @@ export function PlanUsageCard({ refreshKey = 0 }: { refreshKey?: number }) {
   const [status, setStatus] = useState<Status | null>(null);
 
   useEffect(() => {
+    let current = true; // a newer refresh supersedes this request, whichever finishes last
     apiClient.get<{ data: Status }>('/billing/subscription')
-      .then((res) => setStatus(res.data.data))
-      .catch(() => setStatus(null)); // offline or older server: the dashboard works without it
+      .then((res) => { if (current) setStatus(res.data.data); })
+      .catch(() => { if (current) setStatus(null); }); // offline or older server: the dashboard works without it
+    return () => { current = false; };
   }, [refreshKey]);
 
   if (!status?.usage) return null;
