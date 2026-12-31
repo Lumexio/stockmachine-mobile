@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { View, ScrollView, ActivityIndicator, RefreshControl } from 'react-native';
 import { Text } from '@/components/AppText';
 import { useTranslation } from 'react-i18next';
@@ -10,6 +10,7 @@ import { useAuthStore } from '@store/auth-store';
 import { NAV_KEYS } from '@constants/nav-keys';
 import { VerifyEmailBanner } from '@features/auth/components/VerifyEmailBanner';
 import { TrialBanner } from '@features/auth/components/TrialBanner';
+import { PlanUsageCard } from '../components/PlanUsageCard';
 
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
@@ -25,8 +26,10 @@ export function DashboardScreen() {
     fetchAll();
   }, [fetchAll, currentLocationId]);
 
+  const [refreshes, setRefreshes] = useState(0);
   const onRefresh = useCallback(() => {
     fetchAll();
+    setRefreshes((n) => n + 1);
   }, [fetchAll]);
 
   const totalEntries = movements.reduce((acc, cur) => acc + cur.entries, 0);
@@ -50,6 +53,7 @@ export function DashboardScreen() {
       <View className="p-4">
         <VerifyEmailBanner />
         <TrialBanner />
+        <PlanUsageCard refreshKey={refreshes} />
         <View className="flex-row flex-wrap">
           <KpiCard
             label={t('dashboard.totalProducts')}
