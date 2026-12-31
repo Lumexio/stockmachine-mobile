@@ -13,6 +13,7 @@ import { apiClient } from '@api/axios-client';
 import { useStripe } from '@stripe/stripe-react-native';
 import { ChangePasswordForm } from '@features/auth/components/ChangePasswordForm';
 import { confirmLogout } from '../confirm-logout';
+import { WeeklyDigestSwitch } from '../components/WeeklyDigestSwitch';
 
 const WEB_PROFILE_URL = 'https://app.stockmachine.online/profile';
 // Same payment link as the website footer; the user id lets the backend match the payment to this account.
@@ -55,10 +56,11 @@ export function ProfileScreen() {
     }
   };
 
+  // Only when the saved name or photo changes: other profile updates (the summary email switch) keep unsaved edits.
   useEffect(() => {
     setName(user?.name || '');
     setPhotoUrl(user?.photo_url || '');
-  }, [user]);
+  }, [user?.name, user?.photo_url]);
 
   const userAccountType = user?.account_type || 'team';
   const currentPlan = user?.organization?.plan_id || 'free';
@@ -269,6 +271,8 @@ export function ProfileScreen() {
             </TouchableOpacity>
           </View>
         <ChangePasswordForm />
+
+        {isOwnerOrAdmin && !isOffline && <WeeklyDigestSwitch />}
 
         {isOwnerOrAdmin && (
           <TouchableOpacity
