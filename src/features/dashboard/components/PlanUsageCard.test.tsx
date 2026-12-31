@@ -72,4 +72,17 @@ describe('PlanUsageCard', () => {
     await view.rerender(<PlanUsageCard refreshKey={1} />);
     await waitFor(() => expect(screen.getByText('usage.nearLimit')).toBeTruthy());
   });
+
+  it('ignores an older request that finishes after a newer one', async () => {
+    let finishOld: (value: unknown) => void = () => undefined;
+    mockGet.mockReturnValueOnce(new Promise((resolve) => { finishOld = resolve; }));
+    const view = await render(<PlanUsageCard refreshKey={0} />);
+    mockGet.mockResolvedValueOnce(status('pro', 800));
+    await view.rerender(<PlanUsageCard refreshKey={1} />);
+    await waitFor(() => expect(screen.getByText('usage.nearLimit')).toBeTruthy());
+
+    finishOld(status('pro', 120));
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(screen.getByTestId('usage-products').props.children.join('')).toBe('800 / 1,000');
+  });
 });
