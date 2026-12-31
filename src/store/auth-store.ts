@@ -27,6 +27,8 @@ export interface AuthUser {
   email_verified?: boolean;
   // Date of the first "Buy the dev a coffee" payment; null or missing otherwise.
   supporter_since?: string | null;
+  // Monday summary email; older servers omit it (treated as on).
+  weekly_digest?: boolean;
   organization?: {
     plan_id: string;
     // Set while the organisation is on its Pro trial (plan_id reads 'pro' until then).
