@@ -13,19 +13,19 @@ export function WeeklyDigestSwitch() {
   const { colors } = useThemeStore();
   const user = useAuthStore((s) => s.user);
   const updateUser = useAuthStore((s) => s.updateUser);
-  const [enabled, setEnabled] = useState(user?.weekly_digest !== false); // older servers omit it: on by default
-  const [saving, setSaving] = useState(false);
+  // Shows the saved preference (older servers omit it: on), or the value being saved until the server answers.
+  const [pending, setPending] = useState<boolean | null>(null);
+  const enabled = pending ?? user?.weekly_digest !== false;
 
   const save = async (value: boolean) => {
-    setEnabled(value);
-    setSaving(true);
+    setPending(value);
     try {
       await apiClient.post('/auth/profile', { weekly_digest: value });
       updateUser({ weekly_digest: value });
     } catch {
-      setEnabled(!value); // keep showing what the server has
+      // nothing saved: the switch goes back to the stored value
     } finally {
-      setSaving(false);
+      setPending(null);
     }
   };
 
@@ -38,7 +38,7 @@ export function WeeklyDigestSwitch() {
       <Switch
         value={enabled}
         onValueChange={save}
-        disabled={saving}
+        disabled={pending !== null}
         trackColor={{ true: Colors.primary }}
         accessibilityLabel={t('digest.label')}
         testID="weekly-digest"

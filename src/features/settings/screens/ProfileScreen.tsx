@@ -56,10 +56,11 @@ export function ProfileScreen() {
     }
   };
 
+  // Only when the saved name or photo changes: other profile updates (the summary email switch) keep unsaved edits.
   useEffect(() => {
     setName(user?.name || '');
     setPhotoUrl(user?.photo_url || '');
-  }, [user]);
+  }, [user?.name, user?.photo_url]);
 
   const userAccountType = user?.account_type || 'team';
   const currentPlan = user?.organization?.plan_id || 'free';
