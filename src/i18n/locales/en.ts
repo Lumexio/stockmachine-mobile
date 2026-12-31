@@ -506,6 +506,8 @@ const en = {
     "accounts": "Accounts",
     "nearLimit": "You are close to your plan's limit. Upgrade before it stops new additions.",
     "atLimit": "You reached your plan's limit: new additions are paused until you upgrade. Nothing is deleted.",
+    "nearLimitMax": "You are close to the Max plan's limit. Remove items you no longer need, or contact us for more room.",
+    "atLimitMax": "You reached the Max plan's limit: new additions are paused. Remove items you no longer need, or contact us. Nothing is deleted.",
     "seePlans": "See plans"
   }
 } as const;

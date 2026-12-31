@@ -19,7 +19,8 @@ type Status = {
 };
 
 /** Usage against each plan limit, with a nudge at 80% so the limit never comes as a surprise. */
-export function PlanUsageCard() {
+/** refreshKey: bump it (dashboard pull-to-refresh) to load the status again, also after a failed load. */
+export function PlanUsageCard({ refreshKey = 0 }: { refreshKey?: number }) {
   const { t } = useTranslation();
   const { colors } = useThemeStore();
   const role = useAuthStore((s) => s.user?.role);
@@ -29,7 +30,7 @@ export function PlanUsageCard() {
     apiClient.get<{ data: Status }>('/billing/subscription')
       .then((res) => setStatus(res.data.data))
       .catch(() => setStatus(null)); // offline or older server: the dashboard works without it
-  }, []);
+  }, [refreshKey]);
 
   if (!status?.usage) return null;
   const meters = [
@@ -69,7 +70,7 @@ export function PlanUsageCard() {
       {nearLimit && (
         <View testID="usage-nudge">
           <Text className="text-sm mb-3" style={{ color: atLimit ? colors.error : colors.warning }}>
-            {atLimit ? t('usage.atLimit') : t('usage.nearLimit')}
+            {t(`usage.${atLimit ? 'atLimit' : 'nearLimit'}${status.plan_id === 'max' ? 'Max' : ''}`)}
           </Text>
           {canUpgrade && (
             <TouchableOpacity
