@@ -11,6 +11,7 @@ import { NAV_KEYS } from '@constants/nav-keys';
 import { VerifyEmailBanner } from '@features/auth/components/VerifyEmailBanner';
 import { TrialBanner } from '@features/auth/components/TrialBanner';
 import { PlanUsageCard } from '../components/PlanUsageCard';
+import { SetupChecklist } from '../components/SetupChecklist';
 
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
@@ -53,6 +54,10 @@ export function DashboardScreen() {
       <View className="p-4">
         <VerifyEmailBanner />
         <TrialBanner />
+        <SetupChecklist
+          refreshKey={refreshes}
+          onOpenProducts={() => navigation.navigate(NAV_KEYS.PRODUCTS_STACK, { screen: NAV_KEYS.PRODUCT_LIST })}
+        />
         <PlanUsageCard refreshKey={refreshes} />
         <View className="flex-row flex-wrap">
           <KpiCard
