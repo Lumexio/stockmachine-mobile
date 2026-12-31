@@ -54,4 +54,22 @@ describe('PlanUsageCard', () => {
     await render(<PlanUsageCard />);
     await waitFor(() => expect(screen.queryByTestId('plan-usage')).toBeNull());
   });
+
+  it('tells Max owners to make room instead of upgrading', async () => {
+    mockGet.mockResolvedValue(status('max', 4500));
+    await render(<PlanUsageCard />);
+    await waitFor(() => expect(screen.getByText('usage.nearLimitMax')).toBeTruthy());
+    expect(screen.queryByTestId('usage-upgrade')).toBeNull();
+  });
+
+  it('loads again when the dashboard refreshes, also after a failed load', async () => {
+    mockGet.mockRejectedValueOnce(new Error('offline'));
+    const view = await render(<PlanUsageCard refreshKey={0} />);
+    await waitFor(() => expect(mockGet).toHaveBeenCalledTimes(1));
+    expect(screen.queryByTestId('plan-usage')).toBeNull();
+
+    mockGet.mockResolvedValue(status('pro', 800));
+    await view.rerender(<PlanUsageCard refreshKey={1} />);
+    await waitFor(() => expect(screen.getByText('usage.nearLimit')).toBeTruthy());
+  });
 });

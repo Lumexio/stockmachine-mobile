@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { View, ScrollView, ActivityIndicator, RefreshControl } from 'react-native';
 import { Text } from '@/components/AppText';
 import { useTranslation } from 'react-i18next';
@@ -26,8 +26,10 @@ export function DashboardScreen() {
     fetchAll();
   }, [fetchAll, currentLocationId]);
 
+  const [refreshes, setRefreshes] = useState(0);
   const onRefresh = useCallback(() => {
     fetchAll();
+    setRefreshes((n) => n + 1);
   }, [fetchAll]);
 
   const totalEntries = movements.reduce((acc, cur) => acc + cur.entries, 0);
@@ -51,7 +53,7 @@ export function DashboardScreen() {
       <View className="p-4">
         <VerifyEmailBanner />
         <TrialBanner />
-        <PlanUsageCard />
+        <PlanUsageCard refreshKey={refreshes} />
         <View className="flex-row flex-wrap">
           <KpiCard
             label={t('dashboard.totalProducts')}
