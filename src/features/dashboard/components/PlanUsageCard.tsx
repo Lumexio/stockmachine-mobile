@@ -43,7 +43,7 @@ export function PlanUsageCard({ refreshKey = 0 }: { refreshKey?: number }) {
     const percent = meter.limit ? Math.min(100, (meter.used / meter.limit) * 100) : 0;
     return { ...meter, percent, color: percent >= 100 ? colors.error : percent >= 80 ? colors.warning : Colors.primary };
   });
-  const atLimit = meters.every((meter) => meter.percent >= 100);
+  const atLimit = meters.some((meter) => meter.percent >= 100);
   const nearLimit = meters.every((meter) => meter.percent >= 80);
   const canUpgrade = status.plan_id !== 'max' && ['owner', 'admin'].includes(role ?? '');
 
