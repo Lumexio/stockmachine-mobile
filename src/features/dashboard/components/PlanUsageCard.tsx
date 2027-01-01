@@ -18,7 +18,7 @@ type Status = {
   seats: number;
 };
 
-/** Usage against each plan limit, with a nudge at 80% so the limit never comes as a surprise. */
+/** Usage against each plan limit, with a nudge once every limit is at 80% (on Free one location and one account are full from day one). */
 /** refreshKey: bump it (dashboard pull-to-refresh) to load the status again, also after a failed load. */
 export function PlanUsageCard({ refreshKey = 0 }: { refreshKey?: number }) {
   const { t } = useTranslation();
@@ -43,8 +43,8 @@ export function PlanUsageCard({ refreshKey = 0 }: { refreshKey?: number }) {
     const percent = meter.limit ? Math.min(100, (meter.used / meter.limit) * 100) : 0;
     return { ...meter, percent, color: percent >= 100 ? colors.error : percent >= 80 ? colors.warning : Colors.primary };
   });
-  const atLimit = meters.some((meter) => meter.percent >= 100);
-  const nearLimit = meters.some((meter) => meter.percent >= 80);
+  const atLimit = meters.every((meter) => meter.percent >= 100);
+  const nearLimit = meters.every((meter) => meter.percent >= 80);
   const canUpgrade = status.plan_id !== 'max' && ['owner', 'admin'].includes(role ?? '');
 
   return (

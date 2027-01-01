@@ -18,9 +18,9 @@ jest.mock('@store/theme-store', () => ({
   }),
 }));
 
-const status = (plan: 'free' | 'pro' | 'max', products: number) => {
+const status = (plan: 'free' | 'pro' | 'max', products: number, locations = 1, accounts = 1) => {
   const [maxProducts, maxLocations, seats] = { free: [100, 1, 1], pro: [1000, 3, 10], max: [5000, 10, 50] }[plan];
-  return { data: { data: { plan_id: plan, plan_name: `${plan} Plan`, limits: { maxProducts, maxLocations }, usage: { products, locations: 1, accounts: 1 }, seats } } };
+  return { data: { data: { plan_id: plan, plan_name: `${plan} Plan`, limits: { maxProducts, maxLocations }, usage: { products, locations, accounts }, seats } } };
 };
 
 describe('PlanUsageCard', () => {
@@ -34,9 +34,16 @@ describe('PlanUsageCard', () => {
     expect(screen.queryByTestId('usage-nudge')).toBeNull();
   });
 
-  it('nudges at the limit and lets owners open the web plans page', async () => {
+  it('stays quiet while only some limits are full, as on a new Free account', async () => {
+    mockGet.mockResolvedValue(status('free', 2));
+    await render(<PlanUsageCard />);
+    await waitFor(() => expect(screen.getByTestId('usage-products')).toBeTruthy());
+    expect(screen.queryByTestId('usage-nudge')).toBeNull();
+  });
+
+  it('nudges once every limit is full and lets owners open the web plans page', async () => {
     const open = jest.spyOn(Linking, 'openURL').mockResolvedValue(true);
-    mockGet.mockResolvedValue(status('free', 90)); // one location and one account: both full on Free
+    mockGet.mockResolvedValue(status('free', 100));
     await render(<PlanUsageCard />);
     await waitFor(() => expect(screen.getByText('usage.atLimit')).toBeTruthy());
     await fireEvent.press(screen.getByTestId('usage-upgrade'));
@@ -56,7 +63,7 @@ describe('PlanUsageCard', () => {
   });
 
   it('tells Max owners to make room instead of upgrading', async () => {
-    mockGet.mockResolvedValue(status('max', 4500));
+    mockGet.mockResolvedValue(status('max', 4500, 9, 45));
     await render(<PlanUsageCard />);
     await waitFor(() => expect(screen.getByText('usage.nearLimitMax')).toBeTruthy());
     expect(screen.queryByTestId('usage-upgrade')).toBeNull();
@@ -68,7 +75,7 @@ describe('PlanUsageCard', () => {
     await waitFor(() => expect(mockGet).toHaveBeenCalledTimes(1));
     expect(screen.queryByTestId('plan-usage')).toBeNull();
 
-    mockGet.mockResolvedValue(status('pro', 800));
+    mockGet.mockResolvedValue(status('pro', 800, 3, 10));
     await view.rerender(<PlanUsageCard refreshKey={1} />);
     await waitFor(() => expect(screen.getByText('usage.nearLimit')).toBeTruthy());
   });
@@ -77,7 +84,7 @@ describe('PlanUsageCard', () => {
     let finishOld: (value: unknown) => void = () => undefined;
     mockGet.mockReturnValueOnce(new Promise((resolve) => { finishOld = resolve; }));
     const view = await render(<PlanUsageCard refreshKey={0} />);
-    mockGet.mockResolvedValueOnce(status('pro', 800));
+    mockGet.mockResolvedValueOnce(status('pro', 800, 3, 10));
     await view.rerender(<PlanUsageCard refreshKey={1} />);
     await waitFor(() => expect(screen.getByText('usage.nearLimit')).toBeTruthy());
 
