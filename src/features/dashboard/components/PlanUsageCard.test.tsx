@@ -43,7 +43,7 @@ describe('PlanUsageCard', () => {
 
   it('nudges once every limit is full and lets owners open the web plans page', async () => {
     const open = jest.spyOn(Linking, 'openURL').mockResolvedValue(true);
-    mockGet.mockResolvedValue(status('free', 100));
+    mockGet.mockResolvedValue(status('free', 85)); // the one location and one account are full: additions are paused
     await render(<PlanUsageCard />);
     await waitFor(() => expect(screen.getByText('usage.atLimit')).toBeTruthy());
     await fireEvent.press(screen.getByTestId('usage-upgrade'));
@@ -77,7 +77,7 @@ describe('PlanUsageCard', () => {
 
     mockGet.mockResolvedValue(status('pro', 800, 3, 10));
     await view.rerender(<PlanUsageCard refreshKey={1} />);
-    await waitFor(() => expect(screen.getByText('usage.nearLimit')).toBeTruthy());
+    await waitFor(() => expect(screen.getByText('usage.atLimit')).toBeTruthy());
   });
 
   it('ignores an older request that finishes after a newer one', async () => {
@@ -86,7 +86,7 @@ describe('PlanUsageCard', () => {
     const view = await render(<PlanUsageCard refreshKey={0} />);
     mockGet.mockResolvedValueOnce(status('pro', 800, 3, 10));
     await view.rerender(<PlanUsageCard refreshKey={1} />);
-    await waitFor(() => expect(screen.getByText('usage.nearLimit')).toBeTruthy());
+    await waitFor(() => expect(screen.getByText('usage.atLimit')).toBeTruthy());
 
     finishOld(status('pro', 120));
     await new Promise((resolve) => setTimeout(resolve, 0));
