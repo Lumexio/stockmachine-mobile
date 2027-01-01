@@ -43,8 +43,11 @@ describe('PlanUsageCard', () => {
 
   it('nudges once every limit is full and lets owners open the web plans page', async () => {
     const open = jest.spyOn(Linking, 'openURL').mockResolvedValue(true);
+    mockGet.mockResolvedValue(status('free', 85)); // the one location and one account are full, products still have room
+    const view = await render(<PlanUsageCard />);
+    await waitFor(() => expect(screen.getByText('usage.nearLimit')).toBeTruthy());
     mockGet.mockResolvedValue(status('free', 100));
-    await render(<PlanUsageCard />);
+    await view.rerender(<PlanUsageCard refreshKey={1} />);
     await waitFor(() => expect(screen.getByText('usage.atLimit')).toBeTruthy());
     await fireEvent.press(screen.getByTestId('usage-upgrade'));
     expect(open).toHaveBeenCalledWith('https://app.stockmachine.online/profile');
